@@ -9,8 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "db:migrate": "node --env-file-if-exists=.env db/scripts/migrate.mjs",
-    "db:reset": "node --env-file-if-exists=.env db/scripts/reset.mjs",
-    "db:analytics-reader": "node --env-file-if-exists=.env db/scripts/create-analytics-reader.mjs"
+    "db:reset": "node --env-file-if-exists=.env db/scripts/reset.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

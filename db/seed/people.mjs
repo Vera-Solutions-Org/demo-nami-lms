@@ -1,6 +1,5 @@
 // Fake people for the seed. Every name is invented; emails use the reserved example.org domain.
-// This file stands in for "personal data" in the workshop: Claude is denied from reading it
-// (see .claude/settings.json). Nothing here is real.
+// Nothing here is real.
 
 export const PERSONAS = {
   maya: { full_name: "Maya Thompson", email: "maya.thompson@example.org", role: "learner" },
