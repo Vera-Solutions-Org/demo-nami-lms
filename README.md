@@ -28,10 +28,9 @@ Deploys go through the Railway CLI only: `railway up -s web --ci -m "<what chang
 | `lib/data/` | All database access (SQL) |
 | `components/ui/` | shadcn/ui components |
 | `db/migrations/` | Schema, plain SQL, applied in name order |
-| `db/seed/` | Fictional seed data and the story it tells |
+| `db/seed/` | Fictional seed data |
 | `sdd/steering/` | Stable context for Claude: product, design, architecture, testing |
 | `sdd/spec/` | One folder per feature, filled phase by phase |
-
 | `CLAUDE.md`, `state.md` | Entry point and current state for Claude |
 | `.claude/skills/` | Phase skills: discover, design-screens, plan-build, build-feature |
 | `.claude/agents/` | Subagents with least-privilege tool lists |

@@ -1,10 +1,6 @@
 // Seeds Stepladder with fictional data and matching analytics events.
 // Deterministic: the same seed number gives the same people and story every time.
 // Dates are relative to "now", so yesterday's workshop is always yesterday.
-//
-// The story the data tells (see specs/live-session-sign-off/):
-// - About 80% of Interview Ready learners reach module 4, but only about 35% show as completed.
-// - Facilitators take attendance on paper; the coordinator records completions by hand, days later.
 
 import { PERSONAS, OTHER_FACILITATORS, FIRST_NAMES, LAST_NAMES } from "./people.mjs";
 
