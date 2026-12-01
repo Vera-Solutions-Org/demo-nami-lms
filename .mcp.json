@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "analytics": {
+      "command": "node",
+      "args": ["mcp/analytics/server.mjs"]
+    }
+  }
+}

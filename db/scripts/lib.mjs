@@ -33,5 +33,23 @@ export async function applyMigrations(sql) {
     });
     run.push(file);
   }
+  await grantAnalyticsReader(sql);
   return run;
+}
+
+export const ANALYTICS_ROLE = "analytics_reader";
+
+/**
+ * Re-applies the read-only role's grants (a reset drops the schema, and its grants with it).
+ * Does nothing if the role hasn't been created yet (npm run db:analytics-reader).
+ */
+export async function grantAnalyticsReader(sql) {
+  const [role] = await sql`select 1 from pg_roles where rolname = ${ANALYTICS_ROLE}`;
+  if (!role) return false;
+  await sql.unsafe(`
+    grant usage on schema analytics to ${ANALYTICS_ROLE};
+    grant select on all tables in schema analytics to ${ANALYTICS_ROLE};
+    alter default privileges in schema analytics grant select on tables to ${ANALYTICS_ROLE};
+  `);
+  return true;
 }

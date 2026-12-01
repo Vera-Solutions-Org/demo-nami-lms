@@ -14,7 +14,10 @@ cp .env.example .env      # then set DATABASE_URL to your own Postgres
 npm run db:reset          # DESTRUCTIVE: creates tables and fake seed data
 npm run dev               # http://localhost:3000
 npm test                  # unit tests (lib/), no database needed
+npm run db:analytics-reader   # read-only role for the analytics MCP server; writes its URL to .env
 ```
+
+Deploys go through the Railway CLI only: `railway up -s web --ci -m "<what changed>"`.
 
 ## Where things live
 
@@ -29,4 +32,8 @@ npm test                  # unit tests (lib/), no database needed
 | `sdd/steering/` | Stable context for Claude: product, design, architecture, testing |
 | `sdd/spec/` | One folder per feature, filled phase by phase |
 
-More (CLAUDE.md, skills, settings and hooks) is being added.
+| `CLAUDE.md`, `state.md` | Entry point and current state for Claude |
+| `.claude/skills/` | Phase skills: discover, design-screens, plan-build, build-feature |
+| `.claude/agents/` | Subagents with least-privilege tool lists |
+| `.claude/settings.json`, `.claude/hooks/` | Deny/ask rules, Stop hook (tests), secrets guard |
+| `mcp/analytics/`, `.mcp.json` | Read-only analytics MCP server |

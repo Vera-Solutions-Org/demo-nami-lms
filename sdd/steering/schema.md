@@ -28,6 +28,11 @@
 | `roster_page_viewed` | Facilitator opens a roster | `props.facilitator_id` |
 | `support_ticket_created` | Learner contacts support | `props.topic` |
 
+`analytics.courses` is a view (id, slug, title, requires_live_session) so analytics can name courses without touching `public`.
+
+## Read-only analytics role
+`analytics_reader` (created by `npm run db:analytics-reader`) can **only SELECT the `analytics` schema**. Its transactions are read-only, with a 15 s statement timeout. The analytics MCP server (`mcp/analytics/server.mjs`, configured in `.mcp.json`) connects as this role, so it can't see people or change data, whatever it is asked.
+
 ## Migration rules
 - New file per change: `db/migrations/NNN_short_name.sql`, next number in sequence.
 - **Never edit a migration that has been applied.** Add a new one.
