@@ -1,43 +1,45 @@
-# Review: Exam
-> Base 9b80c20 · head 4b46c8d · 2026-12-02 · code-reviewer
+# Review: Exam (review 2)
+> Base 9b80c20 · head 93f4063 · 2026-12-02 · code-reviewer
+> Review 1 (head 4b46c8d): 2 findings, Accepted: 2 of 2, fixed as T12–T13. Its full text is in git history (commit 814356d).
 
 ## Reviewer report
-**Verdict:** Changes needed (1 must fix)
+**Verdict:** No blocking issues
 
 **Tests changed or deleted** (read these first):
-- `e2e/helpers.ts`: adds the `writeOneQuestionExam` helper only.
-- `e2e/lms.spec.ts`: two tests now write an exam before going Live, and one assertion changed from "Complete course" to "Next".
-- `e2e/screens.spec.ts`: the phone run no longer clicks Complete or takes the done-screen shot.
+- `e2e/helpers.ts`: adds only the `writeOneQuestionExam` helper.
+- `e2e/lms.spec.ts`: two tests now write an exam before going Live. One assertion changed from "Complete course" to "Next" (line 147).
+- `e2e/screens.spec.ts`: the phone run now answers the exam, submits, waits for "Course complete" and the score, and takes `05-done` again. This fixes review 1's finding 1.
 - `lib/data/learning.test.ts`: the `liveCourse` helper now sets Live directly in SQL instead of calling `setCourseStatus`, and its `expect(result.ok)` is gone.
-- `lib/domain/course.test.ts`: the `canGoLive` calls use the new argument shape and the old assertions are kept. Two AC-4 cases were added.
+- `lib/domain/course.test.ts`: the `canGoLive` calls use the new argument shape and keep the old assertions. Two AC-4 cases were added.
 
 **Findings**
 
 | # | file:line | Rule | What's wrong | Severity | Fix |
 |---|---|---|---|---|---|
-| 1 | e2e/screens.spec.ts:38 | T3 | `if (!size.endsWithExam) {` drops the phone run's Complete click, its "Course complete" wait and its `05-done` shot. That weakens an existing test, and T5 said only setup would change. The comment on lines 10-11 says the skip lasts "until the learner can take the exam (T10)", and T10 is in this same diff. On the phone, `04-reader-last` now also captures the exam step instead of the last page. | must fix | On the phone run, answer the exam and submit, then wait for "Course complete" and take `05-done`. Otherwise get a person to sign off on the reduced coverage (so far only "Claude (dry run 1)" has agreed). |
-| 2 | lib/data/learning.ts:112 | R3 | `if (rows.length === 0) return { ok: false, reason: EXAM_CHANGED };` makes a scoring decision in the query layer. `scoreExam` itself would accept zero questions and zero answers as `{ ok: true, correct: 0, total: 0 }`, and `scorePercent` would then divide by zero. | should fix | Move the "no questions means the exam changed" refusal into `scoreExam` in `lib/domain/exam.ts`, with a unit test, and drop the guard here. |
+
+No findings. Both fixes from review 1 are in place:
+- **T12:** at `e2e/screens.spec.ts:38` the phone run submits the exam and takes `05-done`.
+- **T13:** `scoreExam` refuses an exam with no questions (`lib/domain/exam.ts:899` in the diff, with a unit test), and `submitExam` no longer checks for that itself.
 
 **Unsure**
-- `lib/data/learning.test.ts:25`: the tech design and T5 say the `liveCourse` helper should save a one-question exam and then set Live. Instead it sets `status = 'live'` in SQL and drops `expect(result.ok).toBe(true)`. Following the design would make the existing `completeCourse` tests fail, so the change looks necessary. But the change from the design is written down only in `state.md` and agreed only by Claude (dry run 1), so a person should confirm it.
-- `e2e/lms.spec.ts:147`: an existing assertion changed from "Complete course" to "Next". It doesn't look weaker, since it matches the new behaviour. Still, T5 said existing assertions wouldn't change, and only Claude (dry run 1) has agreed to this one.
-- The R6 exception for the seeded courses that are Live without an exam (Q1 A) still isn't in `steering/coding-rules.md`, and T5 says it depends on it. That file isn't in this diff, so I couldn't check this against a changed line.
-- `lib/data/learning.ts:146`: `completeCourse` itself refuses a course that has exam questions, rather than calling a `lib/domain` rule. The tech design approves this, so it isn't a finding. Flagging it in case you'd still rather have the rule in the domain layer.
+- `lib/data/learning.test.ts:25`: `` await sql`update courses set status = 'live' ...` `` replaces the tech design's plan (T5) for the `liveCourse` helper, which was to save a one-question exam and then call `setCourseStatus`. It also drops the `expect(result.ok)`. It looks necessary, because `completeCourse` now refuses any course with an exam, but only Claude (dry run 1) has agreed to it. A person should confirm under T1/T3.
+- `e2e/lms.spec.ts:147`: the existing assertion changed from "Complete course" to "Next". T5 said assertions wouldn't change. This one matches the new behaviour, but only Claude (dry run 1) has agreed.
+- `e2e/screens.spec.ts:37`: on the phone, `04-reader-last` now captures the exam step instead of the last page, because the Next loop carries on into the exam. T12 asked for coverage "back to what it was before T5, plus the exam". `state.md` says nobody has agreed to this yet.
+- The R6 exception for the seeded courses that are Live without an exam (Q1 A) is still missing from `steering/coding-rules.md`. The domain change at `lib/domain/course.ts:17` relies on it. That file isn't in this diff.
+- `lib/data/learning.ts:144`: `if (questionCount > 0) return { ok: false, ... }` decides the refusal in the data layer, not in a `lib/domain` rule. The tech design approves this, so it isn't an R3 finding.
+- `lib/data/learning.ts:65-71`: `getLiveCourse` reads questions and options in two separate statements, outside a transaction. If an admin saves the exam between the two reads, a learner can see questions with no answers until they reload. Submitting is still refused safely, and no rule covers reads.
+- T13's "Works when" names a data test for a Live course whose exam is gone, but none exists (`state.md` notes this). The `submitExam` refusal for that case is covered only by the new unit test in `lib/domain/exam.test.ts`.
 
 ## Verification
 ```
 check-findings · specs/exam/review.md
-  ✓ #1 e2e/screens.spec.ts:38 · T3 · must fix
-  ✓ #2 lib/data/learning.ts:112 · R3 · should fix
-Kept 2 · Dropped 0
+Kept 0 · Dropped 0
 ```
 
 ## Decisions
 | # | Finding (file:line · rule) | Decision | Why / how |
 |---|---|---|---|
-| 1 | e2e/screens.spec.ts:38 · T3 | accept | T10 is in this diff, so the phone run can take the exam: answer, submit, wait for "Course complete", take `05-done` (Claude, dry run 1) |
-| 2 | lib/data/learning.ts:112 · R3 | accept | An exam with no questions is a scoring decision; `scoreExam` should refuse it with a unit test, and `scorePercent` must never see a total of 0 (Claude, dry run 1) |
 
-Accepted: 2 of 2
+Accepted: 0 of 0
 
-> Note (dry run 1): this file was written by the person, not `/review-code`: the session's Write to `specs/exam/review.md` was denied by a settings rule (see the dry-run report).
+> Note (dry run 1): saved by the person, verbatim from `/review-code`'s denied Write (the settings rule that blocks `specs/exam/review.md`; see the dry-run report).
