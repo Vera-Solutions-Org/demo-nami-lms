@@ -37,3 +37,5 @@
 | T8 | — | refuses a course that isn't Live, and records nothing (R5, R7) | stub returned `{ ok: true }` | 2026-12-02 |
 | T8 | — | refuses a Live course that has no exam, and records nothing | stub returned `{ ok: true }` | 2026-12-02 |
 | T9 | AC-5 | AC-5 · the exam is the final screen, and submitting it completes the course (AC-6) | the exam course still showed the "Complete course" button on its last page (expected none) | 2026-12-02 |
+| T10 | AC-6 | AC-6 · refuses Complete on a course that has an exam, and records nothing | `completeCourse` returned `true` and recorded the completion | 2026-12-02 |
+| T10 | AC-6 | AC-6 · still records Complete on a Live course without an exam | passed before the change (the allowed case; the refusal beside it went red) | 2026-12-02 |

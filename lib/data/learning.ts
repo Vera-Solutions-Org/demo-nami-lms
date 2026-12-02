@@ -109,14 +109,18 @@ export async function submitExam(slug: string, learnerId: number, answers: reado
 }
 
 /**
- * Records that the learner finished a Live course. Safe to call twice: the first completion stays.
- * Returns false if the course isn't Live (or doesn't exist).
+ * Records that the learner finished a Live course with the Complete button. Safe to call twice: the first
+ * completion stays. Returns false if the course isn't Live (or doesn't exist), and a refusal if the course has an
+ * exam, so a learner can't skip the exam by calling the old action (R5).
  */
-export async function completeCourse(slug: string, learnerId: number): Promise<boolean> {
+export async function completeCourse(slug: string, learnerId: number): Promise<boolean | { refused: string }> {
   return sql.begin(async (tx) => {
-    // Lock the course row, so it can't be set back to Draft between this check and the insert (R2).
+    // Lock the course row, so it can't be set back to Draft, or get an exam, between this check and the insert (R2).
     const [course] = await tx<{ id: number }[]>`select id from courses where slug = ${slug} and status = 'live' for update`;
     if (!course) return false;
+    const [{ count }] = await tx<{ count: number }[]>`
+      select count(*)::int as count from exam_questions where course_id = ${course.id}`;
+    if (count > 0) return { refused: "This course now ends with an exam. Reload the page to take it." };
     await tx`
       insert into course_completions (course_id, learner_id) values (${course.id}, ${learnerId})
       on conflict (course_id, learner_id) do nothing`;

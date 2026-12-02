@@ -99,7 +99,7 @@ Tasks are built in number order; each one builds on the one before. The feature 
 - Backend: completing a course with the Complete button, inside its existing transaction, refuses a course that has an exam with "This course now ends with an exam. Reload the page to take it." Courses without an exam complete as today. The reader shows this reason on the Complete button, as it shows other refusals.
 **Works when:** the data tests show Complete on a course with an exam refused with that message and nothing recorded (AC-6), and Complete on a Live course without an exam still recorded.
 **Reviewer checks:** the check reads the exam inside the same transaction that locks the course, so a learner can't skip an exam by calling the old action (R5, R2). The message showing on the Complete button is judged by hand: no browser test reaches it, because it needs an admin save during a learner's visit.
-- [ ] done
+- [x] done
 
 ### T11 · Learner sees their score after submitting and when they come back, with no retake
 **What changes**

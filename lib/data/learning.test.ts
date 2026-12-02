@@ -208,9 +208,40 @@ describe("submitExam", () => {
   });
 });
 
+/** A Live course without an exam: one Live before the exam feature (R6 recorded exception), set in SQL as the seed does. */
+async function liveCourseWithoutExam(title: string) {
+  const admin = await person("admin");
+  const id = await createCourse({ title, summary: "", createdBy: admin });
+  await addPage(id, { header: "Only page", bodyHtml: "<p>Hello</p>" });
+  await sql`update courses set status = 'live' where id = ${id}`;
+  const [{ slug }] = await sql<{ slug: string }[]>`select slug from courses where id = ${id}`;
+  return { id, slug };
+}
+
+describe("completeCourse and the exam", () => {
+  it("AC-6 · refuses Complete on a course that has an exam, and records nothing", async () => {
+    const course = await examCourse("Complete skips the exam");
+    const learner = await person("learner");
+
+    expect(await completeCourse(course.slug, learner)).toEqual({
+      refused: "This course now ends with an exam. Reload the page to take it.",
+    });
+    expect(await completionRows(course.id, learner)).toHaveLength(0);
+  });
+
+  it("AC-6 · still records Complete on a Live course without an exam", async () => {
+    const course = await liveCourseWithoutExam("Complete without an exam");
+    const learner = await person("learner");
+
+    expect(await completeCourse(course.slug, learner)).toBe(true);
+    expect(await completionRows(course.id, learner)).toEqual([{ examCorrect: null, examTotal: null }]);
+  });
+});
+
 describe("completeCourse", () => {
   it("records one completion even when called twice (R9)", async () => {
-    const course = await liveCourse("Completion twice");
+    // The Complete button is only for courses without an exam (T10), so this course has none.
+    const course = await liveCourseWithoutExam("Completion twice");
     const learner = await person("learner");
 
     expect(await completeCourse(course.slug, learner)).toBe(true);
