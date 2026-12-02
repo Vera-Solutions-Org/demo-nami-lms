@@ -106,7 +106,7 @@ Tasks are built in number order; each one builds on the one before. The feature 
 - UI: the done page and the reader's finish step show the score as a whole percent when there is one; a learner who already completed sees their result instead of the exam. Completions made with the Complete button show no score, as today, including a learner who completed before an admin added an exam to the course: they stay completed, see no score and aren't offered the exam (tech design Q2).
 **Works when:** a browser test submits answers with 2 of 3 right and sees 67% on the done page (AC-7); going back to the course's last page shows 67% and no exam or Submit button (AC-8).
 **Reviewer checks:** the percentage is computed from the stored right and asked counts with the T3 rule, and no right or wrong per question is shown (tech design Q5; R3).
-- [ ] done
+- [x] done
 
 ## Closing notes
 - Size: each task is one behaviour. T5 (the admin action and screen) and T6 (the rule plus the tests it breaks) are the largest, each still about one layer's worth plus its tests.

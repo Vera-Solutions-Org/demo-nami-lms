@@ -39,3 +39,4 @@
 | T9 | AC-5 | AC-5 · the exam is the final screen, and submitting it completes the course (AC-6) | the exam course still showed the "Complete course" button on its last page (expected none) | 2026-12-02 |
 | T10 | AC-6 | AC-6 · refuses Complete on a course that has an exam, and records nothing | `completeCourse` returned `true` and recorded the completion | 2026-12-02 |
 | T10 | AC-6 | AC-6 · still records Complete on a Live course without an exam | passed before the change (the allowed case; the refusal beside it went red) | 2026-12-02 |
+| T11 | AC-7 | AC-7 · sees the score as a whole percent, and again on coming back, with no retake (AC-8) | the done page showed no score (`exam-score` not found) | 2026-12-02 |

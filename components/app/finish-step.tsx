@@ -9,10 +9,19 @@ import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
 
 /**
- * What the learner sees at the end of the last page. Today: a Complete button.
- * This is the one place that changes when courses get an exam.
+ * What the learner sees at the end of the last page of a course without an exam (a Complete button), and of any
+ * course once completed: the completion date and, if they took the exam, their score instead of a retake (AC-8).
+ * `scorePercent` is the whole percent, already computed from the stored counts on the server.
  */
-export function FinishStep({ slug, completedAt }: { slug: string; completedAt: string | null }) {
+export function FinishStep({
+  slug,
+  completedAt,
+  scorePercent,
+}: {
+  slug: string;
+  completedAt: string | null;
+  scorePercent: number | null;
+}) {
   const [pending, startTransition] = useTransition();
 
   if (completedAt) {
@@ -21,6 +30,11 @@ export function FinishStep({ slug, completedAt }: { slug: string; completedAt: s
         <CheckCircle2 className="size-8 shrink-0 text-success" />
         <div className="flex-1">
           <p className="font-medium">You completed this course on {formatDate(new Date(completedAt))}.</p>
+          {scorePercent !== null && (
+            <p data-testid="exam-score" className="font-serif text-lg font-semibold">
+              Your score: {scorePercent}%
+            </p>
+          )}
           <p className="text-sm text-muted-foreground">You can read it again any time.</p>
         </div>
         <Button asChild variant="outline" className="h-10 px-4">

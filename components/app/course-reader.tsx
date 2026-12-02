@@ -17,6 +17,8 @@ export type ReaderCourse = {
   slug: string;
   title: string;
   completedAt: string | null;
+  // The learner's exam score as a whole percent; null if they haven't taken the exam (or completed with the button).
+  scorePercent: number | null;
   // bodyHtml is already sanitised on the server.
   pages: { header: string; bodyHtml: string }[];
   // Empty when the course has no exam. Never carries the correct answers (R8).
@@ -167,7 +169,9 @@ export function CourseReader({ course }: { course: ReaderCourse }) {
                 </Button>
               </div>
             )}
-            {nav.isLast && !endsWithExam && <FinishStep slug={course.slug} completedAt={course.completedAt} />}
+            {nav.isLast && !endsWithExam && (
+              <FinishStep slug={course.slug} completedAt={course.completedAt} scorePercent={course.scorePercent} />
+            )}
           </div>
           )}
         </div>

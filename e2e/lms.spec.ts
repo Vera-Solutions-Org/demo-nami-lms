@@ -240,6 +240,31 @@ test.describe("admin", () => {
     await expect(page.getByText("Course complete", { exact: true })).toBeVisible();
   });
 
+  test("AC-7 · sees the score as a whole percent, and again on coming back, with no retake (AC-8)", async ({ page }) => {
+    await continueAs(page, "admin");
+    await createLiveExamCourse(page, "Score Check Basics");
+
+    await switchPersona(page);
+    await continueAs(page, "learner");
+    await page.getByRole("link", { name: /Score Check Basics/ }).click();
+    await page.getByRole("button", { name: "Take the exam" }).click();
+    const exam = page.getByTestId("exam-step");
+    // Right, right, wrong: 2 of 3.
+    await exam.getByRole("radio", { name: "Answer 1A" }).check();
+    await exam.getByRole("radio", { name: "Answer 2B" }).check();
+    await exam.getByRole("radio", { name: "Answer 3A" }).check();
+    await exam.getByRole("button", { name: "Submit answers" }).click();
+
+    await expect(page).toHaveURL(/\/learn\/courses\/score-check-basics\/done$/);
+    await expect(page.getByTestId("exam-score")).toHaveText("Your score: 67%");
+
+    await page.goto("/learn/courses/score-check-basics");
+    await expect(page.getByRole("heading", { name: "The only page" })).toBeVisible();
+    await expect(page.getByTestId("exam-score")).toHaveText("Your score: 67%");
+    await expect(page.getByRole("button", { name: "Take the exam" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Submit answers" })).toHaveCount(0);
+  });
+
   test("edits and deletes a page; the rest are renumbered", async ({ page }) => {
     await continueAs(page, "admin");
     await page.getByTestId("admin-course-row").filter({ hasText: "Food Bank Shift Basics" }).click();
