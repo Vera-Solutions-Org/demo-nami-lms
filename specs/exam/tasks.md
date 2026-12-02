@@ -52,7 +52,7 @@ Tasks are built in number order; each one builds on the one before. The feature 
 **Works when:** the data tests show an exam saved and read back as written (AC-1); an exam of six questions, or a question with a correct-option number outside the four, refused with the rule's reason and nothing stored; an empty or invalid save on a Live course with an exam refused and the old exam kept; an exam saved on a Live course that had none (an old course under the T1 exception). These tests also cover an empty exam sent through the T5 action, since the action only passes it on.
 **Reviewer checks:** the course is locked before the check, and the check runs inside the same transaction as the write (R2, R6 with the T1 exception). The migration only adds, and its meanings are in the schema steering (R12).
 **Needs a person:** the new table and columns mean running a database migration; check what it adds before saying yes.
-- [ ] done
+- [x] done
 
 ### T5 · Admin writes a course's exam on its own screen
 **What changes**

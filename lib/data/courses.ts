@@ -2,6 +2,7 @@ import "server-only";
 import { connection } from "next/server";
 import { sql } from "@/lib/db";
 import { canGoLive, slugify, type CourseStatus, type RuleResult } from "@/lib/domain/course";
+import { validateExam, type UncheckedExamQuestion } from "@/lib/domain/exam";
 import { sanitizeRichText } from "@/lib/domain/rich-text";
 
 // Admin-side reads and writes. Every write is one transaction.
@@ -85,6 +86,38 @@ export async function setCourseStatus(id: number, status: CourseStatus): Promise
       if (!check.ok) return check;
     }
     await tx`update courses set status = ${status}, updated_at = now() where id = ${id}`;
+    return { ok: true } as const;
+  });
+}
+
+export type AdminExamQuestion = { id: number; position: number; prompt: string; options: string[]; correctOption: number };
+
+/** A course's exam in the order the admin wrote it, with the correct options (admin only). Empty when it has none. */
+export async function getExamForAdmin(courseId: number): Promise<AdminExamQuestion[]> {
+  await connection();
+  return sql<AdminExamQuestion[]>`
+    select id, position, prompt, options, correct_option as "correctOption"
+    from exam_questions where course_id = ${courseId} order by position`;
+}
+
+/**
+ * Saves a course's whole exam, replacing any previous questions, on a Draft or Live course. Refuses an invalid
+ * exam with the rule's reason and stores nothing. There is no "delete exam": an empty save is refused, so a Live
+ * course can't lose its exam (R6 with its recorded exception).
+ */
+export async function saveExam(courseId: number, questions: readonly UncheckedExamQuestion[]): Promise<RuleResult> {
+  return sql.begin(async (tx) => {
+    const [course] = await tx`select id from courses where id = ${courseId} for update`;
+    if (!course) return { ok: false, reason: "Course not found." } as const;
+    const check = validateExam(questions);
+    if (!check.ok) return check;
+    await tx`delete from exam_questions where course_id = ${courseId}`;
+    for (const [i, q] of questions.entries()) {
+      await tx`
+        insert into exam_questions (course_id, position, prompt, options, correct_option)
+        values (${courseId}, ${i + 1}, ${q.prompt}, ${[...q.options]}, ${q.correctOption})`;
+    }
+    await tx`update courses set updated_at = now() where id = ${courseId}`;
     return { ok: true } as const;
   });
 }

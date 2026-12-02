@@ -13,3 +13,10 @@
 | T3 | AC-7 | AC-7 · counts the answers that equal each question's correct option | stub `scoreExam` returned `{ correct: 0, total: 0 }` | 2026-12-02 |
 | T3 | AC-7 | AC-7 · shows right out of asked as a whole percent, halves rounding up | stub `scorePercent` returned 0 for 1 of 3 | 2026-12-02 |
 | T3 | — | rounds an exact half up, not down | stub returned 0 for 1 of 8 | 2026-12-02 |
+| T4 | AC-1 | AC-1 · saves an exam and reads it back | stub `getExamForAdmin` returned `[]` after a save | 2026-12-02 |
+| T4 | AC-1 | AC-1 · replaces the previous questions when saved again | stub stored nothing; read back `[]` | 2026-12-02 |
+| T4 | AC-2 | AC-2 · refuses an exam of six questions and stores nothing | stub `saveExam` returned `{ ok: true }` | 2026-12-02 |
+| T4 | AC-3 | AC-3 · refuses a correct-option number outside the four and stores nothing | stub returned `{ ok: true }` | 2026-12-02 |
+| T4 | AC-2 | AC-2 · refuses an empty or invalid save on a Live course and keeps its exam (R6) | stub returned `{ ok: true }` for an empty save | 2026-12-02 |
+| T4 | — | saves an exam on a Live course that had none (R6 recorded exception) | stub stored nothing; count was 0, expected 1 | 2026-12-02 |
+| T4 | — | refuses a course that doesn't exist | stub returned `{ ok: true }` | 2026-12-02 |
