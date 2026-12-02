@@ -85,7 +85,7 @@ Tasks are built in number order; each one builds on the one before. The feature 
 - Backend: a learner "submit exam" action that checks every field, and a submit in one transaction that locks the Live course, scores the answers against the stored correct options with the T3 rule, and records the completion with questions right and questions asked. It refuses a course that isn't Live or has no exam, an answer set that misses a question or has an answer outside the four, and question ids that aren't the course's current ones (with the message "This course's exam was just updated. Reload the page to see it."). A second submit is ignored and the first score stands.
 **Works when:** the data tests show a learner's chosen answers (2 of 3 right) recorded as a completion with 2 of 3 (AC-6, AC-7); a second submit with different answers keeping 2 of 3 (AC-8); and a stale-ids submit, a partial submit and a submit on a Draft course each refused with nothing recorded.
 **Reviewer checks:** the score comes from the stored correct options inside the transaction, never from the browser, and "once" is the existing database constraint handled on purpose (R5, R2, R9).
-- [ ] done
+- [x] done
 
 ### T9 · Learner takes the exam after the last page and submits it
 **What changes**

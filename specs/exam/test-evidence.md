@@ -24,7 +24,15 @@
 | T6 | AC-4 | AC-4 · needs an exam, checked after the pages | `canGoLive(1, 0)` returned `{ ok: true }` (rule ignored the exam) | 2026-12-02 |
 | T6 | AC-4 | AC-4 · refuses Live without an exam | `setCourseStatus` set an exam-less course Live (`{ ok: true }`) | 2026-12-02 |
 | T6 | AC-4 | AC-4 · a Live course without an exam, set to Draft, is refused when set Live again | second Live returned `{ ok: true }` | 2026-12-02 |
+| T6 | AC-4 | AC-4 · sets a course with an exam Live | passed before the change (the allowed case; the refusals beside it went red) | 2026-12-02 |
 | T7 | AC-5 | AC-5 · reads a Live course's exam in order, without the correct answers | stub `getLiveCourse` returned `exam: []` | 2026-12-02 |
 | T7 | AC-5 | AC-5 · reads an empty exam for a Live course without one | passed on the stub (the neutral case; the read beside it went red) | 2026-12-02 |
 | T7 | AC-7 | AC-7 · reads the learner's questions right and asked from their completion | stub returned `[null, null]`, expected `[2, 3]` | 2026-12-02 |
-| T6 | AC-4 | AC-4 · sets a course with an exam Live | passed before the change (the allowed case; the refusals beside it went red) | 2026-12-02 |
+| T8 | AC-6 | AC-6 · submitting records the completion | stub `submitExam` recorded nothing (0 rows) | 2026-12-02 |
+| T8 | AC-7 | AC-7 · scores the chosen answers against the stored correct options | stub recorded nothing; expected 2 of 3 | 2026-12-02 |
+| T8 | AC-8 | AC-8 · a second submit with different answers keeps the first score | stub recorded nothing; expected the first 2 of 3 | 2026-12-02 |
+| T8 | AC-6 | AC-6 · refuses question ids that aren't the course's current ones, and records nothing | stub returned `{ ok: true }` | 2026-12-02 |
+| T8 | AC-6 | AC-6 · refuses a submit that misses a question, and records nothing | stub returned `{ ok: true }` | 2026-12-02 |
+| T8 | — | refuses an answer outside the four options, and records nothing | stub returned `{ ok: true }` | 2026-12-02 |
+| T8 | — | refuses a course that isn't Live, and records nothing (R5, R7) | stub returned `{ ok: true }` | 2026-12-02 |
+| T8 | — | refuses a Live course that has no exam, and records nothing | stub returned `{ ok: true }` | 2026-12-02 |
