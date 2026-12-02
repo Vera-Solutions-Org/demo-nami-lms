@@ -7,7 +7,7 @@ import * as courses from "@/lib/data/courses";
 import { parseStatus } from "@/lib/domain/course";
 import { isBlankRichText } from "@/lib/domain/rich-text";
 import { requirePersona } from "@/lib/session";
-import { Id } from "@/lib/validation";
+import { ExamShape, Id } from "@/lib/validation";
 
 // Every action: check the persona, validate the input, then call lib/data (one transaction each).
 
@@ -75,6 +75,20 @@ export async function updatePageAction(courseId: number, pageId: number, input: 
   if (!found) return { ok: false, message: "Page not found." };
   refresh();
   return { ok: true, message: "Page saved." };
+}
+
+/** Saves a course's whole exam. The save re-checks it with the exam rule (R5) and gives its reason. */
+export async function saveExamAction(
+  courseId: number,
+  input: { questions: { text: string; options: { text: string; correct: boolean }[] }[] },
+): Promise<ActionResult> {
+  await requirePersona("admin");
+  const parsed = ExamShape.safeParse(input);
+  if (!Id.safeParse(courseId).success) return { ok: false, message: "Course not found." };
+  if (!parsed.success) return { ok: false, message: "Check the exam and try again." };
+  const result = await courses.saveExam(courseId, parsed.data);
+  if (!result.ok) return { ok: false, message: result.reason };
+  redirect(`/admin/courses/${courseId}`);
 }
 
 export async function deletePageAction(courseId: number, pageId: number): Promise<ActionResult> {

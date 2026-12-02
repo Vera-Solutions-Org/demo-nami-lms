@@ -52,7 +52,7 @@ Tasks are built in this order; each needs the ones before it. PR 1 is the exam's
 - Actions: an admin-only save action that validates the input's shape and calls the T2 save.
 **Works when:** a new browser test, as the admin, creates a Draft course, follows "Edit exam" from its edit page, writes a two-question exam, saves, and is back on the edit page seeing "2 questions" and the line saying the course ends with its exam; opening the exam page again shows what was saved.
 **Reviewer checks:** the action checks the admin persona, validates every argument, then makes one data call (R4); the form only helps, and an invalid exam sent straight to the action is still refused by the server (R5). The exam page's loading state is checked by hand.
-- [ ] done
+- [x] done
 
 ### T5 · A course can't be set Live without an exam
 **What changes**

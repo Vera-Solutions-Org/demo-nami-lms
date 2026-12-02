@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, ExternalLink, Plus } from "lucide-react";
+import { CheckCircle2, ExternalLink, ListChecks, Plus } from "lucide-react";
 import { BackLink } from "@/components/admin/back-link";
 import { CourseForm } from "@/components/admin/course-form";
 import { PageList } from "@/components/admin/page-list";
@@ -59,7 +59,9 @@ export default async function EditCoursePage({ params }: PageProps<"/admin/cours
           {pages.length > 0 && (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <CheckCircle2 className="size-4 text-success" />
-              Learners read these in order. The last page ends with a Complete button.
+              {course.questionCount > 0
+                ? "Learners read these in order, then take the exam."
+                : "Learners read these in order. The last page ends with a Complete button."}
             </p>
           )}
         </section>
@@ -68,6 +70,17 @@ export default async function EditCoursePage({ params }: PageProps<"/admin/cours
           <div className="rounded-2xl border bg-card p-5 shadow-xs">
             <h2 className="mb-4 text-lg font-semibold">Details</h2>
             <CourseForm key={course.updatedAt.toISOString()} courseId={course.id} initial={{ title: course.title, summary: course.summary }} />
+          </div>
+          <div className="rounded-2xl border bg-card p-5 shadow-xs">
+            <h2 className="mb-1 text-lg font-semibold">Exam</h2>
+            <p data-testid="exam-summary" className="mb-4 text-sm text-muted-foreground">
+              {course.questionCount > 0 ? plural(course.questionCount, "question") : "No exam yet"}
+            </p>
+            <Button asChild variant="outline" size="sm" className="h-8 px-3">
+              <Link href={`/admin/courses/${course.id}/exam`}>
+                <ListChecks /> Edit exam
+              </Link>
+            </Button>
           </div>
           {course.status === "live" && (
             <p className="flex items-start gap-2 rounded-xl bg-muted/60 px-4 py-3 text-sm text-muted-foreground">
