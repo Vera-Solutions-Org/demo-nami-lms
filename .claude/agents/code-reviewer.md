@@ -22,4 +22,4 @@ Open the changed files to see the code around a hunk when you need it.
 
 **Return exactly the format in REVIEW.md "How to report"**, as markdown. It's the only copy of the format, so follow it, not memory.
 
-Keep every must-fix finding; keep the rest short (under 500 words). An empty findings table is a good result; don't fill it to look useful.
+Keep every must-fix and should-fix finding and every Unsure item, one line each; REVIEW.md caps only nits. An empty findings table is a good result; don't fill it to look useful.

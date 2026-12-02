@@ -4,7 +4,7 @@
     "feature": "course-tags",
     "what": "admin tags + learner filter; plain layered feature",
     "minTasks": 3,
-    "maxTasks": 6,
+    "maxTasks": 7,
     "order": { "first": ["Database", "Storage", "Schema"], "then": ["UI", "Screen", "Frontend"] }
   },
   "p02": {

@@ -11,7 +11,7 @@ Goal: one task from `specs/$0/tasks.md` done, as "Done means" in `steering/conve
 ## Standing rules (all session)
 - **Test first:** see the test fail before writing the code. Why: a test that never failed proves nothing.
 - **One task per run, and only that task.** No drive-by fixes, no items from the tech design's Not doing list. If you spot something else, note it in `state.md` under Changed from the plan as a suggestion. Why: the reviewer checks "this task and nothing more" (REVIEW.md S1).
-- **Database commands need a person's yes.** After writing a migration, say in two lines what it changes and whether it can be undone, then run `npm run db:migrate`; the permission prompt lets the person decide.
+- **Database commands need a person's yes**, as `.claude/rules/database.md` says (it loads when you write the migration).
 - The coding rules and T1–T6 apply to every line. Refer to them by ID in commit messages and notes.
 
 ## 1. Context (loaded for you)

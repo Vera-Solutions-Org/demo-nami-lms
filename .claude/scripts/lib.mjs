@@ -81,6 +81,25 @@ export function tableRows(text) {
     .map((l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim()));
 }
 
+/**
+ * Findings rows from a review report (REVIEW.md "How to report"): `| # | file:line | Rule | What's wrong | Severity | Fix |`.
+ * A row counts when one of its cells is a `file:line`; the cells after it are read in that order, so a report
+ * that leaves out the `#` column still parses. Used by check-findings and the reviewer eval's scorer.
+ */
+export function parseFindings(report) {
+  const LOC = /^`?[^`\s|]+\.[A-Za-z0-9]+:\d+`?$/;
+  const out = [];
+  for (const l of report.split("\n")) {
+    if (!/^\s*\|/.test(l)) continue;
+    const cells = l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+    const i = cells.findIndex((c) => LOC.test(c));
+    if (i === -1) continue;
+    const [loc, rule = "", what = "", severity = "", fix = ""] = cells.slice(i);
+    out.push({ n: i > 0 && /^\d+$/.test(cells[0]) ? cells[0] : String(out.length + 1), loc, rule, what, severity, fix });
+  }
+  return out;
+}
+
 /** Template placeholders left in a doc, like `<Feature>` or `<3–5 plain lines…>`. */
 export const PLACEHOLDER = /<[A-Za-z0-9][^<>\n]{2,}>/g;
 

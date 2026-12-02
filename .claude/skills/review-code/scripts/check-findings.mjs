@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseFindings } from "../../../scripts/lib.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
 const args = process.argv.slice(2);
@@ -55,15 +56,15 @@ if (!/\*\*Verdict:\*\*/.test(report)) {
   process.exit(1);
 }
 
-// Findings table rows: | # | file:line | Rule | What's wrong | Severity | Fix |
-const rows = report.split("\n").filter((l) => /^\|\s*\d+\s*\|/.test(l)).map((l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim()));
+// Findings table rows (format in REVIEW.md "How to report"; parsing shared with the reviewer eval).
+const rows = parseFindings(report);
 const kept = [];
 const dropped = [];
 const NEAR = 2; // reviewers sometimes count a line or two off
 // Reviewers decorate cells ("**must fix**", "`R2`", "must-fix"); compare the words, not the markup.
 const plain = (s) => s.replace(/[*`_]/g, "").replace(/-/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
 for (const row of rows) {
-  const [n, loc = "", rule = "", , rawSeverity = ""] = row;
+  const { n, loc, rule, severity: rawSeverity } = row;
   const severity = plain(rawSeverity);
   const m = /`?([^`:\s]+):(\d+)`?/.exec(loc);
   const ruleId = (/\b([RST]\d+)\b/.exec(rule) ?? [])[1];

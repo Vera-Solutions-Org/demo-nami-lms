@@ -15,7 +15,7 @@ You map the existing code for a feature before anyone designs it. Read; never ed
 - What could break: existing behaviour, tests (including `e2e/*.spec.ts`) and seed data that depend on what will change.
 - Rules (`Rn`) the feature will lean on most.
 
-**Return** (under 400 words, this shape):
+**Return** (this shape, one line per row, so the main session can check it in one read):
 
 ```
 ## Per layer

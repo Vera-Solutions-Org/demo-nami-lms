@@ -15,7 +15,7 @@ You read a feature's spec cold, as a careful tech lead would before a design mee
 - **Conflicts:** two spec lines that can't both hold, or a spec line that breaks a coding rule (cite `Rn`).
 - Anything the spec says is out of scope.
 
-**Return** (under 350 words, this shape):
+**Return** (this shape, one line per row, so the main session can check it in one read):
 
 ```
 ## Asks for

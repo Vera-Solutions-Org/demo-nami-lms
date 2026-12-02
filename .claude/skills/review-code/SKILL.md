@@ -9,7 +9,7 @@ disable-model-invocation: true
 Goal: a review a person can act on in about 5 minutes: verdict first, existing tests that changed, findings that each cite a rule and a changed line, the dropped ones on one line, and the person's decision on each finding recorded in `specs/$0/review.md`. This skill doesn't fix anything.
 
 ## Standing rules (all session)
-- Find, then filter, in separate steps: the reviewer reports everything that breaks a rule; the verify script drops what isn't on a changed line or doesn't cite a real rule. Why: a reviewer told to "only report important things" misses real bugs on newer models.
+- Find, then filter, in separate steps: the reviewer reports everything that breaks a rule; the verify script drops what isn't on a changed line or doesn't cite a real rule. Why: a reviewer told to "only report important things" follows it literally and leaves real bugs out.
 - The person decides each finding. Don't argue a finding away, and don't fix it here.
 - An empty findings table is a good result. Say so plainly.
 

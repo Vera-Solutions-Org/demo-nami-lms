@@ -11,7 +11,7 @@
 
 1. **Verdict first, one line:** "Approve", "Changes needed (N must fix)", or "No blocking issues". An empty findings table is a good result.
 2. **Tests changed or deleted:** list every existing test file this diff changes or deletes, so a person reads those first. Write "none" if none.
-3. **Findings**, most severe first: `file:line` · rule ID · what's wrong (one sentence) · severity · suggested fix. Quote the changed line in a few words. A finding without a rule ID from this file and a line in the diff isn't a finding: move it to Unsure.
+3. **Findings**, most severe first, as a table with exactly these columns (`check-findings` reads them): `| # | file:line | Rule | What's wrong | Severity | Fix |`. One sentence for what's wrong; severity is must fix, should fix or nit. Quote the changed line in a few words. A finding without a rule ID from this file and a line in the diff isn't a finding: move it to Unsure.
 4. **Unsure:** things you couldn't confirm, one line each. Don't drop them and don't inflate them.
 5. At most 3 nits. Never cap must-fix.
 

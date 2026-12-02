@@ -5,6 +5,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseFindings } from "../../.claude/scripts/lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const runDir = path.resolve(process.argv[2] ?? "");
@@ -15,13 +16,10 @@ if (!process.argv[2] || !existsSync(runDir)) {
 const expected = JSON.parse(readFileSync(path.join(HERE, "expected.json"), "utf8"));
 const NEAR = 3;
 
-/** Findings rows: | # | file:line | Rule | What's wrong | Severity | Fix | */
+/** Findings rows, parsed the same way as check-findings.mjs (shared parseFindings in .claude/scripts/lib.mjs). */
 function findings(text) {
-  return text
-    .split("\n")
-    .filter((l) => /^\|\s*\d+\s*\|/.test(l))
-    .map((l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim()))
-    .map(([, loc = "", rule = "", , severity = ""]) => {
+  return parseFindings(text)
+    .map(({ loc, rule, severity }) => {
       const m = /`?([^`:\s]+):(\d+)/.exec(loc);
       // Same reading of a severity cell as check-findings.mjs: ignore markup, "must-fix" = "must fix".
       const plain = severity.replace(/[*`_]/g, "").replace(/-/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
