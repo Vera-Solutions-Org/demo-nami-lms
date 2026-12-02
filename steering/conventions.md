@@ -31,6 +31,7 @@
 | `tech-design.md` | `/tech-design` | Decisions, risks, questions; cites `AC-n` and `Rn` |
 | `tasks.md` | `/plan-tasks` | Ordered tasks; the checkboxes are the only record of done |
 | `state.md` | every Build skill | Where the feature stands, ~15 lines, rewritten (not appended) after each step |
+| `deploys.md` | `/deploy-demo` | One row per deploy to the demo site: when, branch and commit, migrations run, smoke result |
 | `test-evidence.md` | `/build-feature` | One row per test: which task, which AC, how it failed first, when it passed |
 | `review-findings.md` | `/review-code` | The last review's findings and the person's decision on each. Not `review.md`: the deny rule that protects the root `REVIEW.md` matches that name in any folder |
 

@@ -12,6 +12,7 @@
     "test": "vitest run",
     "db:migrate": "node --env-file-if-exists=.env db/scripts/migrate.mjs",
     "db:reset": "node --env-file-if-exists=.env db/scripts/reset.mjs",
+    "db:pending": "node --env-file-if-exists=.env db/scripts/pending.mjs",
     "test:e2e": "playwright test",
     "test:hooks": "node .claude/hooks/tests/run.mjs",
     "check:harness": "node .claude/scripts/check-steering.mjs",

@@ -29,7 +29,7 @@ npm run test:e2e          # browser tests: starts its own in-memory Postgres + a
 1. Install [Git for Windows](https://git-scm.com/download/win). Claude Code runs the skills' `` !`…` `` lines through its Git Bash; without it, every skill fails before it starts.
 2. Run `claude update` (needs v2.1.331 or later; the stable channel is fine), then `npm run verify` once. It runs the harness check, the hook tests, the eval graders' self-tests and the fast tests; when it ends with tests passing, the setup works on this laptop.
 
-**Railway (deployed demo):** deploys go through the Railway CLI only: `railway up -s web --ci -m "<what changed>"`. Check a deploy with the read-only smoke test: `BASE_URL=<deploy url> npx playwright test smoke` (the other specs skip themselves, because they write data). `npm run db:reset:reference` resets the `db-reference` database.
+**Railway (deployed demo):** a reviewed feature goes to the demo site with `/deploy-demo <feature>`. It stands in for a deploy pipeline and runs, in order: the gate checks, `railway run -s db-live -- npm run db:pending` (read-only: which migrations production hasn't run), `railway run -s db-live -- npm run db:migrate`, `railway up -s web --ci -m "…"`, then the read-only smoke test `BASE_URL=<deploy url> npx playwright test smoke` (the other specs skip themselves, because they write data). Each Railway command asks first. Migrations always run before the code is deployed. `npm run db:pending` on its own checks the local database. `npm run db:reset:reference` resets the `db-reference` database.
 
 ## Where things live
 
@@ -45,7 +45,7 @@ npm run test:e2e          # browser tests: starts its own in-memory Postgres + a
 | `db/seed/` | Fictional seed data |
 | `e2e/` | Playwright browser tests and the test server |
 | `CLAUDE.md`, `steering/`, `REVIEW.md` | What Claude needs that the code can't say; `steering/README.md` is the index |
-| `.claude/` | The Build path: skills (`/tech-design`, `/plan-tasks`, `/build-feature`, `/review-code`, `/view-doc`), subagents, hooks, settings, check scripts |
+| `.claude/` | The Build path: skills (`/tech-design`, `/plan-tasks`, `/build-feature`, `/review-code`, `/deploy-demo`, `/view-doc`), subagents, hooks, settings, check scripts |
 | `specs/<feature>/` | One folder per feature: one-pager, acceptance criteria, then what the skills write |
 | `.claude/skills/*/evals/` | Does each skill still do its job? Each eval lives with the skill it tests: `review-code/evals/` catches planted bugs (`npm run eval:reviewer`); `tech-design/evals/` asks about planted spec gaps instead of deciding them (`npm run eval:design`); `plan-tasks/evals/` small, ordered tasks that cover every AC (`npm run eval:tasks`). Each costs tokens; `npm run test:evals` checks the graders for free |
 
