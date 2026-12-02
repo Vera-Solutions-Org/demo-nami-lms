@@ -26,6 +26,7 @@ If `state.md`'s Phase isn't "Tech design approved" (or "Tasks drafted", when rev
    - **Order** so the app works after every task: storage → rules → server → screens, or a thin slice through all layers for one behaviour at a time when that reads better.
    - **Every task** fills every field of the template's task block.
    - **Every task must be provable by a test at its end**, of a kind from `.claude/rules/tests.md`. A task whose behaviour can only be seen through a screen that a later task builds is in the wrong order, or should be one vertical slice.
+   - **Rule exceptions are tasks.** If the approved tech design accepts an exception to an `Rn` (or another steering change), add a steering task before the first task that relies on it: What changes `- Steering: record the exception to Rn in the coding rules (what it allows, why, until when)`, Covers `—`, no test, flagged `**Needs a person:**` (a lead approves the wording). It's the one task with no test. Why: the team rule changes in the same PR as the code, reviewed like any other change, and the build never stops waiting for someone to edit steering by hand.
    - **Flag** a task that changes the database or decides who sees what with `**Needs a person:**` and why (a migration someone runs, a rule worth a second look).
    - **Group** tasks into PRs of about 400 changed lines or fewer.
 2. **Check** with `node .claude/skills/plan-tasks/scripts/check-tasks.mjs $0`. Fix and rerun until ✓. If it warns about more than ~10 tasks, ask the person whether to split the feature; never merge tasks to fit.

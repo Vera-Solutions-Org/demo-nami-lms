@@ -77,3 +77,5 @@ A task is done when all of these hold, in this order:
 2. `npm test`, `npm run typecheck` and `npm run lint` pass. If the task changed a screen, `npm run test:e2e` passes too.
 3. Its **Works when** line in `tasks.md` is true, checked by running it.
 4. Its box in `tasks.md` is ticked, `state.md` is rewritten, and the work is one commit `Tn: …`.
+
+A **steering task** (a rule exception the tech design approved) has no test: it's done when a person approved the wording, then 4.

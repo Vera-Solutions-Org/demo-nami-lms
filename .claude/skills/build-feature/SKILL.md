@@ -25,9 +25,11 @@ If `state.md`'s Phase isn't "Tasks approved" or "Building", stop and say so. Pic
 
 **First task only:** if `state.md` has no Branch line, or the line has no commit hash after `base`, create the feature branch with `git switch -c $0` and fill in the Branch line (base: `git log -1 --format=%h` before switching). `/review-code` reviews everything since that base.
 
+**Steering task** (its What changes starts with `Steering:`): skip steps 1–6. Write the change in the named steering file, worded as the tech design approved it, and show the diff. Stop for the person to approve the wording, then finish as in Done means 4 (no test, so no `test-evidence.md` row and no AC check).
+
 ## 2. Steps
 1. **Find the code** for this task's layers with Grep and Glob, starting from the patterns to copy in `steering/architecture.md`. Print the paths you'll read before reading them. If the task changes the database, read `steering/schema.md` too.
-2. **Write the failing test(s):** kind and place from `.claude/rules/tests.md`, name from Naming in `conventions.md`.
+2. **Write the failing test(s):** kind and place from `.claude/rules/tests.md`, name from Naming in `conventions.md`. If the function the test calls doesn't exist yet, add it as an empty stub (its real signature, a body that does nothing or returns a neutral value), so the test fails on the behaviour, not on a missing name. Why: "function not found" is a red that proves nothing; step 4 writes the real code inside that stub.
 3. **Run it and see it fail** (`npm test`, or `npx playwright test <file>`). Add a row to `specs/$0/test-evidence.md`, creating it with the header `| Task | AC | Test | Failed first (why) | Passed |` if it's missing. Use the exact test title; `check-ac-tests` matches on it.
 4. **Make it pass** with the smallest change that follows the rules and the approved design. Schema changes follow R12 and are applied as in the standing rules.
 5. **Run the checks** in Done means 2 and fill in the Passed column.

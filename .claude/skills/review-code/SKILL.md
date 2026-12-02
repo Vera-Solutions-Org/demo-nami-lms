@@ -24,7 +24,7 @@ Goal: a review a person can act on in about 5 minutes: verdict first, existing t
 4. **Verify:** `node .claude/skills/review-code/scripts/check-findings.mjs $0`. Paste its output under `## Verification`.
 5. **Show the person**, in this order: the verdict; existing tests changed or deleted; the kept findings as a table (`file:line` · rule · what's wrong · severity · fix), must fix first; one line "Dropped: N (why)"; the Unsure list.
 6. **Ask for a decision on each kept finding:** accept (fix it), revise (fix it differently: say how), reject (wrong or not worth it: say why), escalate (needs someone else). Record them in the Decisions table and the `Accepted: <n> of <m>` line. Why record it: the accept rate tells you over time whether the reviewer earns its place.
-7. **Update `state.md`:** Phase "Review", Next: accepted fixes as new tasks (`/build-feature $0` after adding them to `tasks.md`), or ready to open a PR.
+7. **Hand back.** No accepted or revised findings: Phase "Review", Next: ready to open a PR. Otherwise, append each accepted or revised finding to `specs/$0/tasks.md` as a small fix task (next free `Tn` · `Fix: <finding in plain words>`, one row in the plan table, the usual block fields, worded as the person decided it in this conversation, unticked), then set Phase "Building" and Next `/build-feature $0`. No re-plan and no new approval: the design and tasks are already approved, and these are small corrections the person just decided.
 
 ## Gotchas
 - The reviewer can't see this conversation, and that's the point: don't add your own view of the code to its task message.
@@ -32,5 +32,5 @@ Goal: a review a person can act on in about 5 minutes: verdict first, existing t
 - To compare with Anthropic's built-in reviewer on the same rules, run `/code-review`; it reads `REVIEW.md` too.
 
 ## Never
-- Edit code in this skill. Why: fixes are their own small task, reviewed like any other.
+- Edit code in this skill (adding fix tasks to `tasks.md` in step 7 is fine). Why: fixes are their own small task, built test-first and reviewed like any other.
 - Change `REVIEW.md` to make a finding go away. Why: the rubric is the judge; it changes in its own reviewed PR (edits are denied by settings).
