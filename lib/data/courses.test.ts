@@ -104,3 +104,35 @@ describe("saveExam", () => {
     expect(await saveExam(-1, [question("Nowhere")])).toEqual({ ok: false, reason: "Course not found." });
   });
 });
+
+async function status(courseId: number) {
+  const [row] = await sql<{ status: string }[]>`select status from courses where id = ${courseId}`;
+  return row.status;
+}
+
+describe("setCourseStatus and the exam", () => {
+  it("AC-4 · refuses Live without an exam", async () => {
+    const course = await draftCourse("No exam yet");
+
+    expect(await setCourseStatus(course, "live")).toEqual({ ok: false, reason: "Add an exam before setting the course Live." });
+    expect(await status(course)).toBe("draft");
+  });
+
+  it("AC-4 · a Live course without an exam, set to Draft, is refused when set Live again", async () => {
+    const course = await draftCourse("Live before the exam feature, then Draft");
+    // Live before this feature (R6 recorded exception): set in SQL, as the seed does.
+    await sql`update courses set status = 'live' where id = ${course}`;
+
+    expect(await setCourseStatus(course, "draft")).toEqual({ ok: true });
+    expect(await setCourseStatus(course, "live")).toEqual({ ok: false, reason: "Add an exam before setting the course Live." });
+    expect(await status(course)).toBe("draft");
+  });
+
+  it("AC-4 · sets a course with an exam Live", async () => {
+    const course = await draftCourse("Has an exam");
+    await saveExam(course, [question("Ready?")]);
+
+    expect(await setCourseStatus(course, "live")).toEqual({ ok: true });
+    expect(await status(course)).toBe("live");
+  });
+});

@@ -21,3 +21,7 @@
 | T4 | — | saves an exam on a Live course that had none (R6 recorded exception) | stub stored nothing; count was 0, expected 1 | 2026-12-02 |
 | T4 | — | refuses a course that doesn't exist | stub returned `{ ok: true }` | 2026-12-02 |
 | T5 | AC-1 | AC-1 · writes a course's exam on its own screen | the admin course page had no Exam section (`exam-section` not found) | 2026-12-02 |
+| T6 | AC-4 | AC-4 · needs an exam, checked after the pages | `canGoLive(1, 0)` returned `{ ok: true }` (rule ignored the exam) | 2026-12-02 |
+| T6 | AC-4 | AC-4 · refuses Live without an exam | `setCourseStatus` set an exam-less course Live (`{ ok: true }`) | 2026-12-02 |
+| T6 | AC-4 | AC-4 · a Live course without an exam, set to Draft, is refused when set Live again | second Live returned `{ ok: true }` | 2026-12-02 |
+| T6 | AC-4 | AC-4 · sets a course with an exam Live | passed before the change (the allowed case; the refusals beside it went red) | 2026-12-02 |

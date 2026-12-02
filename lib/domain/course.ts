@@ -9,9 +9,14 @@ export function parseStatus(value: unknown): CourseStatus | null {
   return COURSE_STATUSES.includes(value as CourseStatus) ? (value as CourseStatus) : null;
 }
 
-/** A course needs at least one page before learners can see it. */
-export function canGoLive(pageCount: number): RuleResult {
+/**
+ * A course needs at least one page, then an exam, before learners can see it (AC-4). Pages are checked first.
+ * Courses Live before the Exam feature may stay Live without an exam (R6 recorded exception), but setting any
+ * course Live runs this rule.
+ */
+export function canGoLive(pageCount: number, questionCount: number): RuleResult {
   if (pageCount < 1) return { ok: false, reason: "Add at least one page before setting the course Live." };
+  if (questionCount < 1) return { ok: false, reason: "Add an exam before setting the course Live." };
   return { ok: true };
 }
 

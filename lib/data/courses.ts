@@ -81,12 +81,13 @@ export async function updateCourseDetails(id: number, input: { title: string; su
 /** Sets Draft or Live. Going Live checks the course rules first. */
 export async function setCourseStatus(id: number, status: CourseStatus): Promise<RuleResult> {
   return sql.begin(async (tx) => {
-    const [course] = await tx<{ pageCount: number }[]>`
-      select (select count(*)::int from course_pages p where p.course_id = c.id) as "pageCount"
+    const [course] = await tx<{ pageCount: number; questionCount: number }[]>`
+      select (select count(*)::int from course_pages p where p.course_id = c.id) as "pageCount",
+             (select count(*)::int from exam_questions q where q.course_id = c.id) as "questionCount"
       from courses c where c.id = ${id} for update`;
     if (!course) return { ok: false, reason: "Course not found." } as const;
     if (status === "live") {
-      const check = canGoLive(course.pageCount);
+      const check = canGoLive(course.pageCount, course.questionCount);
       if (!check.ok) return check;
     }
     await tx`update courses set status = ${status}, updated_at = now() where id = ${id}`;

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { continueAs, switchPersona } from "./helpers";
+import { continueAs, switchPersona, writeExam } from "./helpers";
 
 // One shared, freshly seeded database (e2e/test-server.mjs). Tests run in order, one at a time.
 // These tests create, publish and complete courses, so they never run against a deployed app (BASE_URL).
@@ -128,6 +128,9 @@ test.describe("admin", () => {
     await page.getByRole("button", { name: "Add page" }).click();
     await expect(page.getByTestId("page-list").getByRole("listitem")).toHaveCount(2);
 
+    // Going Live needs an exam (AC-4)
+    await writeExam(page, "Food Bank Shift Basics");
+
     // Go Live
     await page.getByRole("switch", { name: "Live" }).click();
     await expect(page.getByText("The course is Live. Learners can see it now.")).toBeVisible();
@@ -197,6 +200,8 @@ test.describe("admin", () => {
     await expect(rows.nth(1)).toContainText("On the day");
     await expect(rows.nth(2)).toContainText("Timing and food");
 
+    // Going Live needs an exam (AC-4)
+    await writeExam(page, "Running an Inclusive Event");
     await page.getByRole("switch", { name: "Live" }).click();
     await expect(page.getByText("The course is Live. Learners can see it now.")).toBeVisible();
 

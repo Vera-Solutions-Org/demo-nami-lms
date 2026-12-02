@@ -3,8 +3,14 @@ import { canGoLive, pageNav, parseStatus, slugify } from "./course";
 
 describe("canGoLive", () => {
   it("needs at least one page", () => {
-    expect(canGoLive(0)).toEqual({ ok: false, reason: "Add at least one page before setting the course Live." });
-    expect(canGoLive(1)).toEqual({ ok: true });
+    expect(canGoLive(0, 1)).toEqual({ ok: false, reason: "Add at least one page before setting the course Live." });
+    expect(canGoLive(1, 1)).toEqual({ ok: true });
+  });
+
+  it("AC-4 · needs an exam, checked after the pages", () => {
+    expect(canGoLive(1, 0)).toEqual({ ok: false, reason: "Add an exam before setting the course Live." });
+    expect(canGoLive(0, 0)).toEqual({ ok: false, reason: "Add at least one page before setting the course Live." });
+    expect(canGoLive(1, 1)).toEqual({ ok: true });
   });
 });
 

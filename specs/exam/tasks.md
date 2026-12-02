@@ -70,7 +70,7 @@ Tasks are built in number order; each one builds on the one before. The feature 
 - An old Live course without an exam keeps the T1 exception only while it stays Live: once set to Draft it needs an exam to go Live again. The approved tech design agreed this (its Major changes row on the go-live rule, and its More risks row calling it intended); the refusal reason tells the admin what to do.
 **Works when:** the unit test shows the rule refusing a course with pages and no exam, and still giving the pages reason first for a course with neither; the data tests show a course without an exam refused when set Live (AC-4), a Live course without an exam set to Draft and then refused when set Live again, and a course with an exam set Live; the full browser suite passes.
 **Reviewer checks:** the order of the two reasons keeps the existing "add at least one page" browser test passing, and the changed tests still assert what they asserted before (R3, R6, test rule T3).
-- [ ] done
+- [x] done
 
 ### T7 · The learner's course read includes the exam questions and their score, never the correct answers
 **What changes**
