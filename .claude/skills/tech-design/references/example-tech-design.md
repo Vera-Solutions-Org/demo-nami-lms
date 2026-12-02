@@ -3,7 +3,8 @@
 > Reader test: 5/5 core and 6/7 own questions answered from the doc · 3 unclear spots: 2 fixed, 1 moved to Questions, 0 rejected
 
 <!-- A worked example of the format for a made-up feature. Take its shape, not its content.
-     Note the pattern: every gap the spec left open became a question with a recommendation; none was decided here. -->
+     Note the pattern: every gap that changes behaviour, data or a calculation became a question with a recommendation;
+     the minor ones (comment length, no charts) are assumptions with "If wrong". None was decided silently. -->
 
 ## In short
 Admins can't tell which courses volunteers find useful. After finishing a course, a learner can rate it from 1 to 5 and leave an optional comment. Admins see the ratings and comments on each course. Nothing changes for learners who skip it.
