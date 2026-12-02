@@ -17,3 +17,4 @@ Pick the smallest test that can prove the behaviour, and name the AC it proves: 
 **T4.** If a test asserts on a value, the test (or the step before it) sets that value. Don't lean on a seeded value you didn't create in the test.
 **T5.** Fake people only: made-up names, `@example.org` emails.
 **T6.** A browser test that needs new data creates it through the UI or adds it to the seed with every spec that depends on it updated in the same change.
+**T7.** Test both sides of every behaviour: one test for the allowed case, and one for each way it's refused (wrong person, wrong state such as Draft or already done, invalid input). Test each limit on both sides (5 accepted, 6 refused; 500 characters accepted, 501 refused). A refusal test also checks nothing was stored or changed. Why: an AC written only as the happy path passes with one test, and the refusal behind it (only Live courses, only once) goes untested; most of our bugs live in the refusals.

@@ -17,7 +17,7 @@ Steering is the written context Claude can't get from the code: decisions, patte
 | `REVIEW.md` | What every reviewer checks on a diff | Review rules with severity, do-not-report list, output format | How to write code → `coding-rules.md` | review-code, code-reviewer | Injected into `/review-code` and passed to code-reviewer in full |
 | `.claude/rules/app-router.md` | Next.js 16 gotchas | Loading files, Suspense, params, refresh | Layer rules → `coding-rules.md` | any session | Loads when a file under `app/` is opened |
 | `.claude/rules/components.md` | UI conventions | shadcn, forms, dialogs, test ids | — | any session | Loads when a component or page file is opened |
-| `.claude/rules/tests.md` | Tests and test data (T1–T6) | Unit vs browser tests, test-data rules | Test names → `conventions.md` | any session | Loads when a test, e2e or seed file is opened |
+| `.claude/rules/tests.md` | Tests and test data (T1–T7) | Unit vs browser tests, test-data rules | Test names → `conventions.md` | any session | Loads when a test, e2e or seed file is opened |
 | `.claude/rules/database.md` | Migrations, seed, db scripts | How schema changes are made and run | Table meanings → `schema.md` | any session | Loads when a file under `db/` or `lib/data/` is opened |
 
 ## Keeping it honest
