@@ -92,7 +92,7 @@ Tasks are built in number order; each one builds on the one before. The feature 
 - UI: in the course reader, after the last page of a course with an exam, an exam step shows each question with its four options; Submit stays disabled until every question has an answer; a refused submit shows its reason. Courses without an exam keep today's Complete button.
 **Works when:** a browser test writes an exam on a course through the admin screen, sets it Live, reads to the end as a learner, sees the questions as the final screen (AC-5), answers each, submits and lands on the done page (AC-6). The seeded Complete browser tests still pass.
 **Reviewer checks:** the exam step's props carry no correct answers, only what the T7 read returns (R8); the disabled Submit isn't the check, T8's partial-submit data test is (R5).
-- [ ] done
+- [x] done
 
 ### T10 · The Complete action refuses a course that has an exam
 **What changes**

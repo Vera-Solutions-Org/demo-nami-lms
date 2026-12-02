@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { continueAs, switchPersona, writeExam } from "./helpers";
+import { continueAs, createLiveExamCourse, switchPersona, writeExam } from "./helpers";
 
 // One shared, freshly seeded database (e2e/test-server.mjs). Tests run in order, one at a time.
 // These tests create, publish and complete courses, so they never run against a deployed app (BASE_URL).
@@ -144,7 +144,8 @@ test.describe("admin", () => {
     await expect(page.locator("article li", { hasText: "Sign in at the desk" })).toBeVisible();
     await page.getByRole("button", { name: "Next", exact: true }).click();
     await expect(page.getByRole("heading", { name: "During your shift" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Complete course" })).toBeVisible();
+    // The course has an exam (written above, AC-4), so it ends with the exam, not the Complete button (AC-5).
+    await expect(page.getByRole("button", { name: "Take the exam" })).toBeVisible();
   });
 
   test("can't set a course with no pages Live", async ({ page }) => {
@@ -210,6 +211,33 @@ test.describe("admin", () => {
     await page.getByRole("link", { name: /Running an Inclusive Event/ }).click();
     await page.getByRole("button", { name: "Next", exact: true }).click();
     await expect(page.getByRole("heading", { name: "On the day" })).toBeVisible();
+  });
+
+  test("AC-5 · the exam is the final screen, and submitting it completes the course (AC-6)", async ({ page }) => {
+    await continueAs(page, "admin");
+    await createLiveExamCourse(page, "Exam Day Basics");
+
+    await switchPersona(page);
+    await continueAs(page, "learner");
+    await page.getByRole("link", { name: /Exam Day Basics/ }).click();
+    await expect(page.getByRole("heading", { name: "The only page" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Complete course" })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Take the exam" }).click();
+    const exam = page.getByTestId("exam-step");
+    await expect(exam.getByRole("heading", { name: "Exam" })).toBeVisible();
+    for (let n = 1; n <= 3; n++) await expect(exam.getByText(`Exam question ${n}`)).toBeVisible();
+    const submit = exam.getByRole("button", { name: "Submit answers" });
+    await expect(submit).toBeDisabled();
+
+    await exam.getByRole("radio", { name: "Answer 1A" }).check();
+    await exam.getByRole("radio", { name: "Answer 2B" }).check();
+    await expect(submit).toBeDisabled();
+    await exam.getByRole("radio", { name: "Answer 3D" }).check();
+    await submit.click();
+
+    await expect(page).toHaveURL(/\/learn\/courses\/exam-day-basics\/done$/);
+    await expect(page.getByText("Course complete", { exact: true })).toBeVisible();
   });
 
   test("edits and deletes a page; the rest are renumbered", async ({ page }) => {

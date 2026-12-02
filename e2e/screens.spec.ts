@@ -33,7 +33,17 @@ for (const size of sizes) {
       while (await next.isVisible()) await next.click();
       await page.waitForTimeout(400);
       await shot("04-reader-last");
-      await page.getByRole("button", { name: "Complete course" }).click();
+      const takeExam = page.getByRole("button", { name: "Take the exam" });
+      if (await takeExam.isVisible()) {
+        // This course got an exam in lms.spec.ts (going Live needs one): take it, answering the first option each time.
+        await takeExam.click();
+        const exam = page.getByTestId("exam-step");
+        for (const group of await exam.locator("fieldset").all()) await group.getByRole("radio").first().check();
+        await shot("04b-exam");
+        await exam.getByRole("button", { name: "Submit answers" }).click();
+      } else {
+        await page.getByRole("button", { name: "Complete course" }).click();
+      }
       await page.getByText("Course complete", { exact: true }).waitFor();
       await shot("05-done");
 

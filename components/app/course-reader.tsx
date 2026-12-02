@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, FileText } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ClipboardCheck, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { pageNav } from "@/lib/domain/course";
+import { plural } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { courseTheme } from "./course-cover";
+import { ExamStep, type ReaderExamQuestion } from "./exam-step";
 import { FinishStep } from "./finish-step";
 import { PROSE_CLASSES } from "./prose";
 
@@ -17,6 +19,8 @@ export type ReaderCourse = {
   completedAt: string | null;
   // bodyHtml is already sanitised on the server.
   pages: { header: string; bodyHtml: string }[];
+  // Empty when the course has no exam. Never carries the correct answers (R8).
+  exam: ReaderExamQuestion[];
 };
 
 /**
@@ -25,26 +29,40 @@ export type ReaderCourse = {
  */
 export function CourseReader({ course }: { course: ReaderCourse }) {
   const [current, setCurrent] = useState(1);
+  const [onExam, setOnExam] = useState(false);
   const nav = pageNav(current, course.pages.length);
   const theme = courseTheme(course.id);
   const Icon = theme.icon;
+  // A course with an exam ends with it, unless the learner has already completed the course.
+  const endsWithExam = course.exam.length > 0 && !course.completedAt;
 
   // Next.js keeps a page's client state when the learner navigates away and back (the route stays
   // mounted but hidden). Progress must not survive leaving, so go back to page 1 when hidden.
-  useEffect(() => () => setCurrent(1), []);
+  useEffect(
+    () => () => {
+      setCurrent(1);
+      setOnExam(false);
+    },
+    [],
+  );
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (!nav || (e.target as HTMLElement)?.closest("input, textarea, [contenteditable]")) return;
+      if (!nav || onExam || (e.target as HTMLElement)?.closest("input, textarea, [contenteditable]")) return;
       if (e.key === "ArrowRight" && nav.next) setCurrent(nav.next);
       if (e.key === "ArrowLeft" && nav.prev) setCurrent(nav.prev);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [nav]);
+  }, [nav, onExam]);
 
   function go(n: number) {
     setCurrent(n);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function showExam(show: boolean) {
+    setOnExam(show);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -60,11 +78,12 @@ export function CourseReader({ course }: { course: ReaderCourse }) {
         </span>
         <div className="min-w-0">
           <h1 className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl">{course.title}</h1>
-          {nav && (
+          {nav && !onExam && (
             <p className="text-sm text-muted-foreground" data-testid="page-counter">
               Page {nav.current} of {nav.total}
             </p>
           )}
+          {nav && onExam && <p className="text-sm text-muted-foreground">Exam · {plural(course.exam.length, "question")}</p>}
         </div>
       </div>
 
@@ -107,6 +126,11 @@ export function CourseReader({ course }: { course: ReaderCourse }) {
             </ol>
           </aside>
 
+          {onExam && endsWithExam ? (
+            <div className="min-w-0 space-y-5">
+              <ExamStep slug={course.slug} questions={course.exam} onBack={() => showExam(false)} />
+            </div>
+          ) : (
           <div className="min-w-0 space-y-5">
             <div className="h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={nav.percent} aria-valuemin={0} aria-valuemax={100}>
               <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${nav.percent}%` }} />
@@ -129,8 +153,23 @@ export function CourseReader({ course }: { course: ReaderCourse }) {
               ) : null}
             </div>
 
-            {nav.isLast && <FinishStep slug={course.slug} completedAt={course.completedAt} />}
+            {nav.isLast && endsWithExam && (
+              <div className="flex flex-col items-start gap-4 rounded-2xl border border-primary/20 bg-brand-soft/60 p-6 sm:flex-row sm:items-center">
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+                  <ClipboardCheck className="size-5" />
+                </span>
+                <div className="flex-1">
+                  <p className="font-medium">You&apos;ve reached the end of the course.</p>
+                  <p className="text-sm text-muted-foreground">Take the exam to complete it. You can take it once.</p>
+                </div>
+                <Button size="lg" className="h-10 px-5" onClick={() => showExam(true)}>
+                  Take the exam <ArrowRight />
+                </Button>
+              </div>
+            )}
+            {nav.isLast && !endsWithExam && <FinishStep slug={course.slug} completedAt={course.completedAt} />}
           </div>
+          )}
         </div>
       )}
     </div>

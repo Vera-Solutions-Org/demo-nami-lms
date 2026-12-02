@@ -36,3 +36,4 @@
 | T8 | — | refuses an answer outside the four options, and records nothing | stub returned `{ ok: true }` | 2026-12-02 |
 | T8 | — | refuses a course that isn't Live, and records nothing (R5, R7) | stub returned `{ ok: true }` | 2026-12-02 |
 | T8 | — | refuses a Live course that has no exam, and records nothing | stub returned `{ ok: true }` | 2026-12-02 |
+| T9 | AC-5 | AC-5 · the exam is the final screen, and submitting it completes the course (AC-6) | the exam course still showed the "Complete course" button on its last page (expected none) | 2026-12-02 |
