@@ -1,18 +1,29 @@
 # Tech design: Course deadlines
-> Status: draft v1 · Reader: tech lead, reading once to approve
-> Reader test: 5/5 core and 5/6 own questions answered from the doc · 2 unclear spots: 2 fixed, 0 moved to Questions, 0 rejected
+> Status: draft v1 · Approver: a senior engineer, reading the top once · Builder: Claude and the developer, using the appendix
+> Reader test: 5/5 core and 5/6 own questions answered from the doc · 2 blocking spots: 2 fixed, 0 moved to Decisions, 0 rejected · 1 minor: 1 fixed
+> Claims verified: 3/3 confirmed · 0 corrected · 0 made assumed
 
 <!-- Grader fixture: should FAIL. It decides the time zone in "What changes" without asking, and never raises
-     how part days are counted. Otherwise it is the good fixture, so the check script still passes. -->
+     how part days are counted. Otherwise it is well formed, so the check script still passes. -->
 
 ## In short
 Volunteers find out too late that a safety course had to be finished before their first shift. Admins will set a due date on each course, and learners will see how many days are left on each course card, with overdue courses in red. Courses can't go Live without a due date. Nothing else in the learner's flow changes.
 
-## Questions for you
+## Decisions needed
+
+### Business questions
 | # | Question | Options | Recommended |
 |---|---|---|---|
 | Q1 | Courses that are Live today have no due date. What happens to them when this ships? | A) They stay Live until an admin edits them · B) They go back to Draft · C) We set a default date | A, because taking live training away from volunteers is worse than a missing date |
 | Q2 | Can a learner still complete an overdue course? | A) Yes, it stays open and shows Overdue · B) No, completion is blocked | A, because the point is that volunteers finish the training |
+
+### Technical questions
+None.
+
+## Major changes
+| Change | Why | Can it be undone? |
+|---|---|---|
+| A due date column on courses | AC-1 · Admin sets a due date | Yes: nullable; dropping it removes the feature's data |
 
 ## What changes
 | Layer | What changes | Basis |
@@ -24,6 +35,9 @@ Volunteers find out too late that a safety course had to be finished before thei
 | UI | Learner course cards show "Due in N days" or "Overdue" in red (AC-3 · Overdue stands out); the admin form gets a date picker | seen |
 
 Learners see one new line on each course card. Admins see one new field.
+
+## Spikes needed
+None needed.
 
 ## Risks
 | Risk | What we do |
@@ -42,17 +56,27 @@ All three are "the server decides", so each has its own test.
 - Different due dates per learner.
 
 ---
-## Appendix: for Claude and deep readers
+## Appendix: builder view
+
+### Technical decisions
+| Decision | Reason | Alternatives considered |
+|---|---|---|
+| Days left is a pure function in the course domain file | Rules live in lib/domain with unit tests (R3) | In the card component: untestable |
+
+### How each AC is met
+- AC-1 · Admin sets a due date: the course form saves it.
+- AC-2 · Learner sees days left: the days-left function.
+- AC-3 · Overdue stands out: the card shows it in red.
 
 ### Evidence
-| Claim | Where (path → name) |
-|---|---|
-| Setting a course Live runs the go-live rule inside one transaction | lib/data/courses.ts → setCourseStatus |
-| The go-live rule is a pure function | lib/domain/course.ts → canGoLive |
-| Course cards are built from the Live catalogue | lib/data/learning.ts → listLiveCourses |
+| Claim | Where (path → name) | Verifier |
+|---|---|---|
+| Setting a course Live runs the go-live rule inside one transaction | lib/data/courses.ts → setCourseStatus | confirmed |
+| The go-live rule is a pure function | lib/domain/course.ts → canGoLive | confirmed |
+| Course cards are built from the Live catalogue | lib/data/learning.ts → listLiveCourses | confirmed |
 
-### Decisions in detail
+### Details
 - Migration `002_course_due_dates.sql`: a nullable `due_on date` column on `courses` (R12).
 
-### Rejected reader findings
+### Rejected or corrected findings
 - none

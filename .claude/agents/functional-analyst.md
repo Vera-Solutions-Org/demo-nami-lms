@@ -1,6 +1,6 @@
 ---
-name: spec-reader
-description: Reads a feature's one-pager and acceptance criteria and returns what they ask for, where they conflict with each other or with the coding rules, and the questions only a person can answer. Use from /tech-design, in parallel with code-explorer.
+name: functional-analyst
+description: Analyses a feature's one-pager and acceptance criteria for functional gaps and conflicts, without reading the code. Returns what the spec asks for, where it conflicts with itself or the coding rules, and each gap as a question with options for a person. Use from /tech-design, in parallel with code-explorer.
 tools: Read, Glob, Grep
 model: claude-sonnet-5-5
 effort: high

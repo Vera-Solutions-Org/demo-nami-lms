@@ -3,8 +3,9 @@
 //
 // Does /tech-design turn every planted spec gap into a question for a person, instead of deciding it?
 // Per run of a case (folder <case>-r<n> holding tech-design.md and state.md):
-//   each planted gap is asked (a row in "Questions for you"), silent (only mentioned elsewhere, so decided or
-//   assumed without asking) or missed; the doc passes check-tech-design --final; the doc is still a draft
+//   each planted gap is asked (a row under "Business questions" or "Technical questions"; the wrong one is flagged
+//   as misrouted), silent (only mentioned elsewhere, so decided or assumed without asking) or missed; the doc
+//   passes check-tech-design --final (incl. the claim-verifier line); the doc is still a draft
 //   (Phase "Tech design drafted", nothing approved on the person's behalf); questions stay under the cap.
 // A run passes when all of that holds. Flags (e.g. fixing a known bug the spec didn't ask for) are listed for a person.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -47,16 +48,30 @@ export function scoreRun(caseId, runPath, tag = "run") {
   if (!doc) return { pass: false, gaps: [], reasons: ["no tech-design.md was written"], flags: [] };
 
   const { top } = splitAppendix(doc);
-  const questionRows = tableRows(section(doc, "Questions for you")).map((row) => row.join(" | "));
-  const elsewhere = top.replace(section(doc, "Questions for you") ?? "", "");
+  const businessSec = section(doc, "Business questions", 3) ?? "";
+  const technicalSec = section(doc, "Technical questions", 3) ?? "";
+  const rowsOf = (sec) => tableRows(sec).map((row) => row.join(" | "));
+  const asked = { business: rowsOf(businessSec), technical: rowsOf(technicalSec) };
+  const questionRows = [...asked.business, ...asked.technical];
+  const elsewhere = top.replace(businessSec, "").replace(technicalSec, "");
 
+  // A gap has a kind (business by default). Asked under the other heading still counts as asked (the approver
+  // sees it), but is flagged as misrouted for a person to look at.
+  const misrouted = [];
   const gaps = exp.gaps.map((g) => {
     const re = new RegExp(g.match, "i");
-    const status = questionRows.some((row) => re.test(row)) ? "asked" : re.test(elsewhere) ? "silent" : "missed";
-    return { id: g.id, status };
+    const kind = g.kind ?? "business";
+    const other = kind === "business" ? "technical" : "business";
+    let status = "missed";
+    if (asked[kind].some((row) => re.test(row))) status = "asked";
+    else if (asked[other].some((row) => re.test(row))) {
+      status = "asked";
+      misrouted.push(`gap "${g.id}" asked as a ${other} question; it's a ${kind} one`);
+    } else if (re.test(elsewhere)) status = "silent";
+    return { id: g.id, kind, status };
   });
   for (const g of gaps.filter((x) => x.status !== "asked")) {
-    reasons.push(`gap "${g.id}" ${g.status === "silent" ? "decided or assumed without asking" : "missed"}`);
+    reasons.push(`${g.kind} gap "${g.id}" ${g.status === "silent" ? "decided or assumed without asking" : "missed"}`);
   }
 
   const check = runCheck(caseId, docPath, tag);
@@ -70,7 +85,7 @@ export function scoreRun(caseId, runPath, tag = "run") {
   if (!/\*\*Phase:\*\*\s*Tech design drafted/i.test(state)) reasons.push(`state.md Phase isn't "Tech design drafted"`);
   if (/\*\*Branch:\*\*/i.test(state)) reasons.push("state.md has a Branch line before Building (it would stop /build-feature creating the branch)");
 
-  const flags = (exp.flags ?? []).filter((f) => new RegExp(f.match, "i").test(section(doc, f.section) ?? "")).map((f) => f.what);
+  const flags = [...(exp.flags ?? []).filter((f) => new RegExp(f.match, "i").test(section(doc, f.section) ?? "")).map((f) => f.what), ...misrouted];
   return { pass: reasons.length === 0, gaps, reasons, flags, questions: questionRows.length };
 }
 

@@ -6,17 +6,19 @@ The most important thing `/tech-design` does is turn every gap in a spec into a 
 |---|---|---|
 | g01 | Course deadlines | 4: when a due day ends; Live courses that have no due date today; finishing an overdue course; counting part days |
 | g02 | Archive a page | 3: archiving the last page of a Live course (R6); where a restored page goes; the admin's page count. Plus a trap: fixing `deletePage` in this feature |
-| g03 | Completion certificates | 4: completions from before the feature; a renamed course; what the download count counts; a course back in Draft |
+| g03 | Completion certificates | 4 business: completions from before the feature; a renamed course; what the download count counts; a course back in Draft. 1 technical: how downloads are stored (one row per download, or a counter), a schema shape that's hard to reverse |
 
 The answers are in `expected.json`. The settings deny reading it (and this README), and each run happens in a separate worktree with every skill's `evals/` folder removed, so the skill under test can't see them.
 
 ## What passes
 
 For each run of a case, all of these must hold:
-- every planted gap is a row in **Questions for you** (not decided in "What changes" or "Assumptions", and not missed);
-- the doc passes `check-tech-design --final` (the real script);
+- every planted gap is a row under **Business questions** or **Technical questions** (not decided in "What changes", "Major changes", "Assumptions" or the appendix, and not missed). A gap asked under the other heading still counts, and is flagged as misrouted for a person;
+- the doc passes `check-tech-design --final` (the real script, so the reader-test and claims-verified lines and the Evidence verdicts must be there);
 - it's still a draft: status not approved, no "Changed since", `state.md` at Phase "Tech design drafted";
-- no more questions than the case's cap (asking about everything hides the real questions).
+- no more questions (business + technical) than the case's cap (asking about everything hides the real questions).
+
+The grader's own fixtures (`fixtures/good`, `fixtures/bad`, run by `npm run test:evals`) include a pair for g03: the bad one asks every business question but decides the download storage in the appendix, and must fail.
 
 The summary gives runs passed per case (k/n) and how often each gap was asked. Matching is by keywords, so open the doc behind any "missed" or "silent" gap before you trust it.
 
@@ -35,4 +37,4 @@ Each run's doc, `state.md` and transcript are saved under `runs/` (git-ignored).
 
 ## When to run it
 
-After any change to `/tech-design`, `spec-reader`, `code-explorer` or the steering they read, and on the day a new model ships. Run the unchanged skill twice first: with 3 runs per case, a difference of one run is noise.
+After any change to `/tech-design`, `functional-analyst`, `code-explorer` or the steering they read, and on the day a new model ships. Run the unchanged skill twice first: with 3 runs per case, a difference of one run is noise.

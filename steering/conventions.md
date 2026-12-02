@@ -28,7 +28,7 @@
 | `one-pager.md` | people (before Build) | Problem, who it's for, needs `N1…`, out of scope |
 | `acceptance-criteria.md` | people (before Build) | One block per behaviour: a heading `### AC-1 · <title>`, then Given / When / Then. Withdrawn ones keep their heading with `(withdrawn)` at the end. IDs are never renumbered |
 | `mockups/` (optional) | people | Screens, for reference |
-| `tech-design.md` | `/tech-design` | Decisions, risks, questions; cites `AC-n` and `Rn` |
+| `tech-design.md` | `/tech-design` | One doc, two layers. Approver view (above the appendix): business questions `Qn`, technical questions `TQn`, major changes, what changes per layer, spikes `Sn`, top risks. Builder view (appendix): routine technical decisions, how each AC is met, evidence with verifier verdicts. Cites `AC-n` and `Rn` |
 | `tasks.md` | `/plan-tasks` | Ordered tasks; the checkboxes are the only record of done |
 | `state.md` | every Build skill | Where the feature stands, ~15 lines, rewritten (not appended) after each step |
 | `deploys.md` | `/deploy-demo` | One row per deploy to the demo site: when, branch and commit, migrations run, smoke result |

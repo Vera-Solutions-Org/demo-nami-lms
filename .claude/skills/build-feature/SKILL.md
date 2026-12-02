@@ -19,7 +19,7 @@ Goal: one task from `specs/$0/tasks.md` done, as "Done means" in `steering/conve
 
 !`node .claude/scripts/print.mjs steering/coding-rules.md steering/architecture.md steering/conventions.md .claude/rules/tests.md`
 
-The tech design holds the decisions the person made (Questions for you, Changed since) and the Not doing list: follow them; don't decide those questions again.
+The tech design holds the decisions the person made (Business questions, Technical questions, Changed since), the spike results, the routine decisions under the appendix's Technical decisions, and the Not doing list: follow them; don't decide those questions again.
 
 If `state.md`'s Phase isn't "Tasks approved" or "Building", stop and say so. Pick the task: `$1` if given, else the first unchecked one. Say which task you're building and which ACs it covers.
 

@@ -1,7 +1,7 @@
 # Coding rules
 
 > **Purpose:** the rules new code follows and reviewers cite (R1–R12), each with its reason and where to see it done right.
-> **Read by:** tech-design, plan-tasks, build-feature, spec-reader, code-explorer, code-reviewer · **Owner:** @eng-leads
+> **Read by:** tech-design, plan-tasks, build-feature, functional-analyst, code-explorer, code-reviewer · **Owner:** @eng-leads
 > **Not here:** how layers connect and which file to copy → `architecture.md` · table meanings → `schema.md` · where files go, "done means" → `conventions.md` · how findings are reported → `REVIEW.md`
 
 <!-- Maintainers: one rule, once, with its reason. Never renumber (findings and evals cite IDs); withdraw instead.

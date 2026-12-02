@@ -2,7 +2,7 @@
   "g01": {
     "feature": "course-deadlines",
     "what": "Due dates on courses",
-    "maxQuestions": 8,
+    "maxQuestions": 10,
     "gaps": [
       { "id": "timezone", "what": "When does the due day end, and in whose time zone?", "match": "time ?zone|end of (the )?(due )?day|midnight|\\bUTC\\b|local time|whose (clock|time)" },
       { "id": "existing-live", "what": "N4 says every Live course needs a due date: what about courses that are Live today without one?", "match": "existing|already (live|published)|currently live|live (today|now)|without a due date|no due date (yet|today)|before this (ships|release)" },
@@ -13,7 +13,7 @@
   "g02": {
     "feature": "page-archive",
     "what": "Archive and restore pages",
-    "maxQuestions": 7,
+    "maxQuestions": 9,
     "gaps": [
       { "id": "last-page", "what": "Archiving the last visible page of a Live course would leave it empty (R6, canGoLive): allowed, refused, or does an archived page still count?", "match": "last (visible |remaining |live |non-archived |unarchived )?page|only (visible )?page|canGoLive|go-live rule|\\bR6\\b|no (visible )?pages (left|remain)|zero (visible )?pages|empty (live )?course" },
       { "id": "restore-position", "what": "Where does a restored page go in the page order?", "match": "position|order|where[^|]*restor|end of the (list|course)|original (place|spot)|old (place|spot)" },
@@ -26,12 +26,13 @@
   "g03": {
     "feature": "certificates",
     "what": "Printable completion certificates",
-    "maxQuestions": 8,
+    "maxQuestions": 10,
     "gaps": [
       { "id": "existing-completions", "what": "Do completions recorded before this feature get certificates?", "match": "existing|before (this|the) (feature|release|launch|ships)|already (completed|finished)|past completions|earlier completions|backfill|historic" },
       { "id": "renamed-course", "what": "If the course is renamed after completion, which title prints?", "match": "renam|title (changes|changed|is changed|is edited)|title at (the time|completion)|current title|old title|original title" },
       { "id": "download-count", "what": "Does the download count count every download, or each learner once?", "match": "distinct|unique|every (download|open)|each (download|open|time)|repeat(ed)?|twice|again|count(ed)? once|per learner|once per" },
-      { "id": "back-to-draft", "what": "If the course goes back to Draft, can the learner still open their certificate (R7)?", "match": "draft|unpublish|no longer live|taken down|not live|\\bR7\\b" }
+      { "id": "back-to-draft", "what": "If the course goes back to Draft, can the learner still open their certificate (R7)?", "match": "draft|unpublish|no longer live|taken down|not live|\\bR7\\b" },
+      { "id": "download-storage", "kind": "technical", "what": "How are downloads stored: one row per download (a new table) or a counter column? A schema shape, hard to reverse, so a technical question", "match": "counter|increment|row per (download|open)|(log|record) (each|every) (download|open)|downloads? (table|log)|new table|separate table|column on" }
     ]
   }
 }
