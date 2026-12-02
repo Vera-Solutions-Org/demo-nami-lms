@@ -88,7 +88,7 @@ Tasks are built in this order; each needs the ones before it. PR 1 is the exam's
 **Works when:** a data test reads a Live course with a two-question exam as a learner and gets both questions and their four answers in order, with no field anywhere saying which answer is correct, and no score yet; a Draft course with an exam is still not found.
 **Reviewer checks:** the query never selects the correct-answer column, so it can't reach a browser by mistake later (R8); the Live filter stays in the SQL (R7).
 **Needs a person:** this decides what a learner can see before they submit. Read the query, not just the test.
-- [ ] done
+- [x] done
 
 ### T9 · Submitting answers scores them and records the completion with the score, once
 **What changes**

@@ -23,4 +23,6 @@
 | T7 | AC-7 | AC-7 · scores 0 of 1 as 0%, 1 of 3 as 33%, 2 of 3 as 67% and 5 of 5 as 100% | `scorePercent` stub returned 0 for 1 of 3, expected 33 | 2026-12-02 |
 | T7 | AC-6 | AC-6 · refuses answers that leave a question unanswered | `scoreExam` stub returned `{ ok: true }`, expected "Answer every question before submitting." | 2026-12-02 |
 | T7 | AC-6 | AC-6 · refuses two answers to one question | `scoreExam` stub returned `{ ok: true }`, expected "Pick one answer per question." | 2026-12-02 |
+| T8 | AC-5 | AC-5 · a learner's read of a Live course carries its exam in order, with no correct answers and no score yet | `getLiveCourse` stub returned `exam: []`, expected the two questions' text in order | 2026-12-02 |
+| T8 | AC-5 | AC-5 · a Draft course with an exam is still not found for a learner | Passed first: a guard on today's Live filter (R7), kept so the exam read can't loosen it; the test above is the one that failed first | 2026-12-02 |
 | T7 | — | refuses an answer that isn't one of that question's own answers | `scoreExam` stub returned `{ ok: true }`, expected the "exam has changed" refusal | 2026-12-02 |

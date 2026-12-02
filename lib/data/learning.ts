@@ -16,13 +16,21 @@ export type CatalogueCourse = {
 
 export type LearnerPage = { position: number; header: string; bodyHtml: string };
 
+/** An exam question as a learner may see it: ids and text only, never which answer is correct (R8). */
+export type LearnerQuestion = { id: number; text: string; options: { id: number; text: string }[] };
+
 export type LearnerCourse = {
   id: number;
   slug: string;
   title: string;
   summary: string;
   completedAt: Date | null;
+  /** The learner's score; both null when they haven't completed, or completed before the exam (Q2 A). */
+  correctCount: number | null;
+  questionCount: number | null;
   pages: LearnerPage[];
+  /** In the order the admin wrote it; empty when the course has no exam. */
+  exam: LearnerQuestion[];
 };
 
 export async function listLiveCourses(learnerId: number): Promise<CatalogueCourse[]> {
@@ -37,11 +45,15 @@ export async function listLiveCourses(learnerId: number): Promise<CatalogueCours
     order by c.created_at`;
 }
 
-/** A Live course with all its pages, or null if it doesn't exist or isn't Live. */
+/**
+ * A Live course with all its pages, its exam and the learner's score, or null if it doesn't exist or isn't Live.
+ * The exam carries ids and text only: `is_correct` is never selected, so it can't reach a browser (R8).
+ */
 export async function getLiveCourse(slug: string, learnerId: number): Promise<LearnerCourse | null> {
   await connection();
-  const [course] = await sql<Omit<LearnerCourse, "pages">[]>`
-    select c.id, c.slug, c.title, c.summary, cc.completed_at as "completedAt"
+  const [course] = await sql<Omit<LearnerCourse, "pages" | "exam">[]>`
+    select c.id, c.slug, c.title, c.summary, cc.completed_at as "completedAt",
+           cc.correct_count as "correctCount", cc.question_count as "questionCount"
     from courses c
     left join course_completions cc on cc.course_id = c.id and cc.learner_id = ${learnerId}
     where c.slug = ${slug} and c.status = 'live'`;
@@ -49,7 +61,19 @@ export async function getLiveCourse(slug: string, learnerId: number): Promise<Le
   const pages = await sql<LearnerPage[]>`
     select position, header, body_html as "bodyHtml"
     from course_pages where course_id = ${course.id} order by position`;
-  return { ...course, pages };
+  const questions = await sql<{ id: number; text: string }[]>`
+    select id, text from exam_questions where course_id = ${course.id} order by position`;
+  const options = await sql<{ id: number; questionId: number; text: string }[]>`
+    select o.id, o.question_id as "questionId", o.text
+    from exam_options o join exam_questions q on q.id = o.question_id
+    where q.course_id = ${course.id}
+    order by q.position, o.position`;
+  const exam = questions.map((q) => ({
+    id: q.id,
+    text: q.text,
+    options: options.filter((o) => o.questionId === q.id).map((o) => ({ id: o.id, text: o.text })),
+  }));
+  return { ...course, pages, exam };
 }
 
 /**

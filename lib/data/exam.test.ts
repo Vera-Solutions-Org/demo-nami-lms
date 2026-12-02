@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { sql } from "@/lib/db";
 import type { ExamInput, QuestionInput } from "@/lib/domain/exam";
 import { addPage, createCourse, deleteExam, getCourseForAdmin, getExamForAdmin, saveExam, setCourseStatus } from "./courses";
-import { completeCourse } from "./learning";
+import { completeCourse, getLiveCourse } from "./learning";
 
 // Data tests for a course's exam, against a fresh, empty database: each test makes its own people
 // and courses (T4). Helpers copied from learning.test.ts.
@@ -152,6 +152,47 @@ describe("deleteExam", () => {
     expect(await deleteExam(id)).toEqual({ ok: false, reason: "Add an exam before setting the course Live." });
 
     expect(await storedQuestionCount(id)).toBe(2);
+  });
+});
+
+describe("getLiveCourse and the exam", () => {
+  it("AC-5 · a learner's read of a Live course carries its exam in order, with no correct answers and no score yet", async () => {
+    const id = await draftCourse("Exam for the learner");
+    await addPage(id, { header: "Only page", bodyHtml: "<p>Hello</p>" });
+    const exam: ExamInput = {
+      questions: [
+        question("Who signs off a volunteer's first shift?", ["The shift lead", "Anyone", "Nobody", "The volunteer"], 0),
+        question("Where is the first-aid kit?", ["Car park", "Kitchen", "Front desk", "Store room"], 2),
+      ],
+    };
+    expect(await saveExam(id, exam)).toEqual({ ok: true });
+    expect((await setCourseStatus(id, "live")).ok).toBe(true);
+    const [{ slug }] = await sql<{ slug: string }[]>`select slug from courses where id = ${id}`;
+    const learner = await person("learner");
+
+    const course = await getLiveCourse(slug, learner);
+
+    expect(course?.exam.map((q) => q.text)).toEqual(exam.questions.map((q) => q.text));
+    expect(course?.exam.map((q) => q.options.map((o) => o.text))).toEqual(
+      exam.questions.map((q) => q.options.map((o) => o.text)),
+    );
+    // Only ids and text reach the learner: nothing says which answer is correct (R8).
+    for (const q of course?.exam ?? []) {
+      expect(Object.keys(q).sort()).toEqual(["id", "options", "text"]);
+      for (const o of q.options) expect(Object.keys(o).sort()).toEqual(["id", "text"]);
+    }
+    expect(JSON.stringify(course?.exam)).not.toMatch(/correct/i);
+    expect(course?.correctCount).toBeNull();
+    expect(course?.questionCount).toBeNull();
+  });
+
+  it("AC-5 · a Draft course with an exam is still not found for a learner", async () => {
+    const id = await draftCourse("Draft exam hidden");
+    await addPage(id, { header: "Only page", bodyHtml: "<p>Hello</p>" });
+    await saveExam(id, { questions: [question("Hidden?", ["A", "B", "C", "D"], 0)] });
+    const [{ slug }] = await sql<{ slug: string }[]>`select slug from courses where id = ${id}`;
+
+    expect(await getLiveCourse(slug, await person("learner"))).toBeNull();
   });
 });
 
