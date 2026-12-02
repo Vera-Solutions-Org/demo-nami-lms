@@ -2,6 +2,7 @@ import "server-only";
 import { connection } from "next/server";
 import { sql } from "@/lib/db";
 import { canGoLive, slugify, type CourseStatus, type RuleResult } from "@/lib/domain/course";
+import { validateExam, type ExamInput } from "@/lib/domain/exam";
 import { sanitizeRichText } from "@/lib/domain/rich-text";
 
 // Admin-side reads and writes. Every write is one transaction.
@@ -30,12 +31,16 @@ export async function listCoursesForAdmin(): Promise<AdminCourse[]> {
     order by case c.status when 'live' then 0 else 1 end, c.updated_at desc`;
 }
 
-export async function getCourseForAdmin(id: number): Promise<{ course: AdminCourse; pages: PageSummary[] } | null> {
+/** One course for its edit page: also how many exam questions it has. */
+export type AdminCourseDetail = AdminCourse & { questionCount: number };
+
+export async function getCourseForAdmin(id: number): Promise<{ course: AdminCourseDetail; pages: PageSummary[] } | null> {
   await connection();
-  const [course] = await sql<AdminCourse[]>`
+  const [course] = await sql<AdminCourseDetail[]>`
     select c.id, c.slug, c.title, c.summary, c.status, c.updated_at as "updatedAt",
            (select count(*)::int from course_pages p where p.course_id = c.id) as "pageCount",
-           (select count(*)::int from course_completions cc where cc.course_id = c.id) as "completionCount"
+           (select count(*)::int from course_completions cc where cc.course_id = c.id) as "completionCount",
+           (select count(*)::int from exam_questions q where q.course_id = c.id) as "questionCount"
     from courses c where c.id = ${id}`;
   if (!course) return null;
   const pages = await sql<PageSummary[]>`
@@ -87,6 +92,57 @@ export async function setCourseStatus(id: number, status: CourseStatus): Promise
     await tx`update courses set status = ${status}, updated_at = now() where id = ${id}`;
     return { ok: true } as const;
   });
+}
+
+export type AdminExamQuestion = {
+  id: number;
+  text: string;
+  options: { id: number; text: string; correct: boolean }[];
+};
+
+/** Replaces a course's whole exam, after checking it with the exam rule (AC-1 to AC-3). */
+export async function saveExam(courseId: number, input: ExamInput): Promise<RuleResult> {
+  return sql.begin(async (tx) => {
+    const [course] = await tx`select 1 from courses where id = ${courseId} for update`;
+    if (!course) return { ok: false, reason: "Course not found." } as const;
+    const check = validateExam(input);
+    if (!check.ok) return check;
+
+    await tx`delete from exam_questions where course_id = ${courseId}`;
+    for (const [qi, question] of input.questions.entries()) {
+      const [row] = await tx<{ id: number }[]>`
+        insert into exam_questions (course_id, position, text)
+        values (${courseId}, ${qi + 1}, ${question.text})
+        returning id`;
+      for (const [oi, option] of question.options.entries()) {
+        await tx`
+          insert into exam_options (question_id, position, text, is_correct)
+          values (${row.id}, ${oi + 1}, ${option.text}, ${option.correct})`;
+      }
+    }
+    await tx`update courses set updated_at = now() where id = ${courseId}`;
+    return { ok: true } as const;
+  });
+}
+
+/** A course's exam for the admin, in the order it was written, with the correct answers marked. */
+export async function getExamForAdmin(courseId: number): Promise<AdminExamQuestion[]> {
+  await connection();
+  const rows = await sql<{ questionId: number; questionText: string; optionId: number; optionText: string; correct: boolean }[]>`
+    select q.id as "questionId", q.text as "questionText", o.id as "optionId", o.text as "optionText", o.is_correct as correct
+    from exam_questions q join exam_options o on o.question_id = q.id
+    where q.course_id = ${courseId}
+    order by q.position, o.position`;
+  const questions: AdminExamQuestion[] = [];
+  for (const row of rows) {
+    let question = questions.at(-1);
+    if (question?.id !== row.questionId) {
+      question = { id: row.questionId, text: row.questionText, options: [] };
+      questions.push(question);
+    }
+    question.options.push({ id: row.optionId, text: row.optionText, correct: row.correct });
+  }
+  return questions;
 }
 
 export async function addPage(courseId: number, input: { header: string; bodyHtml: string }): Promise<void> {

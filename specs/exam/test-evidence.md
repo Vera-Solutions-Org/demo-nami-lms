@@ -8,3 +8,7 @@
 | T1 | — | refuses a blank question or a blank answer | stub returned `{ ok: true }`, expected "needs text" | 2026-12-02 |
 | T1 | — | accepts 500 characters and refuses 501, for a question or an answer | stub returned `{ ok: true }` for 501 characters, expected "over 500 characters" | 2026-12-02 |
 | T1 | — | refuses two answers to one question with the same text, ignoring case and outer spaces | stub returned `{ ok: true }` for "Yes" / " yes ", expected "two answers with the same text" | 2026-12-02 |
+| T2 | AC-1 | AC-1 · a saved two-question exam reads back in order, with the right answers marked and a question count of 2 | `saveExam` stub stored nothing; `getExamForAdmin` returned `[]`, expected the two questions | 2026-12-02 |
+| T2 | AC-1 | AC-1 · saving again replaces the course's exam | stub stored nothing; read back `[]`, expected `["New question?"]` | 2026-12-02 |
+| T2 | AC-2 | AC-2 · refuses an exam with no questions or six questions, and stores nothing | `saveExam` stub returned `{ ok: true }` for no questions, expected the "at least one question" refusal | 2026-12-02 |
+| T2 | AC-3 | AC-3 · refuses a question with three answers or two correct answers, and stores nothing | `saveExam` stub returned `{ ok: true }` for three answers, expected "needs exactly 4 answers" | 2026-12-02 |

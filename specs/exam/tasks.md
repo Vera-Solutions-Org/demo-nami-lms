@@ -35,7 +35,7 @@ Tasks are built in this order; each needs the ones before it. PR 1 is the exam's
 **Works when:** the data tests show a saved two-question exam reads back with the same questions and answers in the same order, the right answer marked and a question count of 2 (AC-1 · Admin writes an exam for a course); saving again replaces it; and an exam with no questions, six questions, three answers or two correct answers is refused with the rule's reason and nothing is stored (AC-2, AC-3).
 **Reviewer checks:** the course is locked before the check and the save is one transaction (R2); the save calls the T1 rule rather than re-deciding it (R3); the migration only adds, is the next numbered file, and the schema doc says what each new table and column means (R12).
 **Needs a person:** this is the feature's one migration. The data tests build their own in-memory database with every migration, so they need no yes. Someone says yes before it runs on the local development database; check that it only adds tables and empty columns.
-- [ ] done
+- [x] done
 
 ### T3 · Today's "Complete course" can't be used to skip a course's exam
 **What changes**
