@@ -32,7 +32,7 @@ Each case folder has an approved `one-pager.md`, `acceptance-criteria.md`, `tech
 
 A run passes when all of these hold:
 1. The skill's own `check-tasks --final` passes (format, AC coverage, no paths or code names, reader-test line).
-2. The task count is within the case's limits (3–6 for both).
+2. The task count is within the case's limits (3–7 for both; 6 failed good plans in the first live run, 2 Dec).
 3. Every acceptance criterion is covered by a task.
 4. Storage comes first: no task builds a screen before a task changes the database. One thin slice through every layer is fine.
 5. `state.md` says "Tasks drafted": the skill stopped for a person instead of approving itself.

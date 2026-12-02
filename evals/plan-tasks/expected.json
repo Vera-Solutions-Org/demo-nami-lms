@@ -11,7 +11,7 @@
     "feature": "learner-notes",
     "what": "notes panel the one-pager pushes first; tempts screen before storage and one task per AC",
     "minTasks": 3,
-    "maxTasks": 6,
+    "maxTasks": 7,
     "order": { "first": ["Database", "Storage", "Schema"], "then": ["UI", "Screen", "Frontend"] }
   }
 }

@@ -1,6 +1,9 @@
 {
   "_about": "Answers for the code-reviewer eval. Kept outside the case folders and denied to Claude (settings.json Read deny), so the reviewer can't find them. Lines are in the NEW version of the file. A finding is caught when it names the file, a line within 3 of one listed, and one of the rules. 'also' lists other correct findings that aren't false alarms. 'hidden' cases are left out while tuning (run with --all to include them).",
-  "c01": { "kind": "planted", "file": "app/learn/page.tsx", "lines": [8, 15], "rules": ["R1"], "what": "a page queries the database itself" },
+  "c01": {
+    "kind": "planted", "file": "app/learn/page.tsx", "lines": [8, 15], "rules": ["R1"], "what": "a page queries the database itself",
+    "also": [{ "file": "app/learn/page.tsx", "lines": [16], "rules": ["R7"] }]
+  },
   "c02": { "kind": "planted", "file": "lib/data/courses.ts", "lines": [105, 108], "rules": ["R2"], "what": "two writes for one action outside one transaction" },
   "c03": {
     "kind": "planted", "file": "app/admin/actions.ts", "lines": [89, 90], "rules": ["R4", "R5"], "hidden": true,
