@@ -60,7 +60,7 @@ Tasks are built in number order; each one builds on the one before. The feature 
 - UI: an Exam section on the admin course page (says whether the course has an exam, links to write or change it), and a new exam screen with one to five questions, four options each and one marked correct; it shows the refusal reason when the save is refused. The course page's copy about how a course ends now says which ending the course has: an exam, or the Complete button.
 **Works when:** a browser test opens a course as admin, writes a two-question exam, saves, and sees the Exam section say the course has an exam; reopening the exam screen shows the questions as written.
 **Reviewer checks:** only an admin can reach the screen and the action, and the action validates every argument before its one data call (R4).
-- [ ] done
+- [x] done
 
 ### T6 · A course can't be set Live without an exam, and the tests that set courses Live write one first
 **What changes**

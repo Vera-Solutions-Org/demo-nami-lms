@@ -20,3 +20,4 @@
 | T4 | AC-2 | AC-2 · refuses an empty or invalid save on a Live course and keeps its exam (R6) | stub returned `{ ok: true }` for an empty save | 2026-12-02 |
 | T4 | — | saves an exam on a Live course that had none (R6 recorded exception) | stub stored nothing; count was 0, expected 1 | 2026-12-02 |
 | T4 | — | refuses a course that doesn't exist | stub returned `{ ok: true }` | 2026-12-02 |
+| T5 | AC-1 | AC-1 · writes a course's exam on its own screen | the admin course page had no Exam section (`exam-section` not found) | 2026-12-02 |

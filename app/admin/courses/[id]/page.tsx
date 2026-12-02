@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, ExternalLink, Plus } from "lucide-react";
+import { CheckCircle2, ExternalLink, Pencil, Plus } from "lucide-react";
 import { BackLink } from "@/components/admin/back-link";
 import { CourseForm } from "@/components/admin/course-form";
 import { PageList } from "@/components/admin/page-list";
@@ -21,7 +21,8 @@ export default async function EditCoursePage({ params }: PageProps<"/admin/cours
   if (!Number.isInteger(id) || id <= 0) notFound();
   const data = await getCourseForAdmin(id);
   if (!data) notFound();
-  const { course, pages } = data;
+  const { course, pages, examQuestionCount } = data;
+  const hasExam = examQuestionCount > 0;
 
   return (
     <div className="space-y-6">
@@ -59,9 +60,25 @@ export default async function EditCoursePage({ params }: PageProps<"/admin/cours
           {pages.length > 0 && (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <CheckCircle2 className="size-4 text-success" />
-              Learners read these in order. The last page ends with a Complete button.
+              Learners read these in order. {hasExam ? "The last page ends with the exam." : "The last page ends with a Complete button."}
             </p>
           )}
+
+          <div data-testid="exam-section" className="space-y-3 rounded-2xl border bg-card p-5 shadow-xs">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="text-lg font-semibold">Exam</h2>
+              <Button asChild size="sm" variant={hasExam ? "outline" : "default"} className="h-8 px-3">
+                <Link href={`/admin/courses/${course.id}/exam`}>
+                  {hasExam ? <Pencil /> : <Plus />} {hasExam ? "Change exam" : "Write an exam"}
+                </Link>
+              </Button>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              {hasExam
+                ? `This course has an exam with ${plural(examQuestionCount, "question")}. Learners take it after the last page, and it completes the course.`
+                : "No exam yet. Learners finish this course with the Complete button."}
+            </p>
+          </div>
         </section>
 
         <aside className="space-y-4">

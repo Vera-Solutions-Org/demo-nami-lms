@@ -31,7 +31,9 @@ export async function listCoursesForAdmin(): Promise<AdminCourse[]> {
     order by case c.status when 'live' then 0 else 1 end, c.updated_at desc`;
 }
 
-export async function getCourseForAdmin(id: number): Promise<{ course: AdminCourse; pages: PageSummary[] } | null> {
+export async function getCourseForAdmin(
+  id: number,
+): Promise<{ course: AdminCourse; pages: PageSummary[]; examQuestionCount: number } | null> {
   await connection();
   const [course] = await sql<AdminCourse[]>`
     select c.id, c.slug, c.title, c.summary, c.status, c.updated_at as "updatedAt",
@@ -42,7 +44,9 @@ export async function getCourseForAdmin(id: number): Promise<{ course: AdminCour
   const pages = await sql<PageSummary[]>`
     select id, position, header, updated_at as "updatedAt"
     from course_pages where course_id = ${id} order by position`;
-  return { course, pages };
+  const [{ count: examQuestionCount }] = await sql<{ count: number }[]>`
+    select count(*)::int as count from exam_questions where course_id = ${id}`;
+  return { course, pages, examQuestionCount };
 }
 
 export async function getPageForAdmin(courseId: number, pageId: number): Promise<PageDetail | null> {

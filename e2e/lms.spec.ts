@@ -153,6 +153,40 @@ test.describe("admin", () => {
     await expect(page.getByRole("switch", { name: "Live" })).not.toBeChecked();
   });
 
+  test("AC-1 · writes a course's exam on its own screen", async ({ page }) => {
+    await continueAs(page, "admin");
+    await page.getByTestId("admin-course-row").filter({ hasText: "Grant Reporting Basics" }).click();
+    const examSection = page.getByTestId("exam-section");
+    await expect(examSection).toContainText("No exam yet");
+
+    await examSection.getByRole("link", { name: "Write an exam" }).click();
+    await expect(page.getByRole("heading", { name: "Exam", exact: true })).toBeVisible();
+    await page.getByLabel("Question 1", { exact: true }).fill("When is the grant report due?");
+    for (const [letter, text] of [["A", "Every week"], ["B", "Each quarter"], ["C", "Never"], ["D", "When asked"]]) {
+      await page.getByLabel(`Question 1, option ${letter}`, { exact: true }).fill(text);
+    }
+    await page.getByLabel("Question 1: option B is correct").check();
+
+    await page.getByRole("button", { name: "Add question" }).click();
+    await page.getByLabel("Question 2", { exact: true }).fill("Who signs the report?");
+    for (const [letter, text] of [["A", "The treasurer"], ["B", "Any volunteer"], ["C", "The funder"], ["D", "Nobody"]]) {
+      await page.getByLabel(`Question 2, option ${letter}`, { exact: true }).fill(text);
+    }
+    await page.getByLabel("Question 2: option A is correct").check();
+    await page.getByRole("button", { name: "Save exam" }).click();
+
+    await expect(page.getByRole("heading", { name: "Grant Reporting Basics" })).toBeVisible();
+    await expect(examSection).toContainText("This course has an exam with 2 questions.");
+
+    await examSection.getByRole("link", { name: "Change exam" }).click();
+    await expect(page.getByLabel("Question 1", { exact: true })).toHaveValue("When is the grant report due?");
+    await expect(page.getByLabel("Question 1, option B", { exact: true })).toHaveValue("Each quarter");
+    await expect(page.getByLabel("Question 1: option B is correct")).toBeChecked();
+    await expect(page.getByLabel("Question 2", { exact: true })).toHaveValue("Who signs the report?");
+    await expect(page.getByLabel("Question 2, option D", { exact: true })).toHaveValue("Nobody");
+    await expect(page.getByLabel("Question 2: option A is correct")).toBeChecked();
+  });
+
   test("reorders pages, and learners read them in the new order", async ({ page }) => {
     await continueAs(page, "admin");
     await page.getByTestId("admin-course-row").filter({ hasText: "Running an Inclusive Event" }).click();

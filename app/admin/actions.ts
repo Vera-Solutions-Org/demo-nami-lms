@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import * as courses from "@/lib/data/courses";
 import { parseStatus } from "@/lib/domain/course";
+import { MAX_OPTION_LENGTH, MAX_PROMPT_LENGTH, MAX_QUESTIONS, OPTION_COUNT } from "@/lib/domain/exam";
 import { isBlankRichText } from "@/lib/domain/rich-text";
 import { requirePersona } from "@/lib/session";
 import { Id } from "@/lib/validation";
@@ -24,6 +25,18 @@ const PageInput = z.object({
     .max(50_000, "This page is too long.")
     .refine((html) => !isBlankRichText(html), "Write something in the page body."),
 });
+
+// Shape and size only; the content rules (none empty, one to five) are validateExam's, run inside saveExam.
+const ExamOption = z.string().max(MAX_OPTION_LENGTH, `Keep each option under ${MAX_OPTION_LENGTH} characters.`);
+const ExamInput = z
+  .array(
+    z.object({
+      prompt: z.string().max(MAX_PROMPT_LENGTH, `Keep each question under ${MAX_PROMPT_LENGTH} characters.`),
+      options: z.tuple([ExamOption, ExamOption, ExamOption, ExamOption]),
+      correctOption: z.number().int().min(0).max(OPTION_COUNT - 1),
+    }),
+  )
+  .max(MAX_QUESTIONS, `An exam can have at most ${MAX_QUESTIONS} questions.`);
 
 function firstError(error: z.ZodError): ActionResult {
   return { ok: false, message: error.issues[0]?.message ?? "Check the form and try again." };
@@ -75,6 +88,19 @@ export async function updatePageAction(courseId: number, pageId: number, input: 
   if (!found) return { ok: false, message: "Page not found." };
   refresh();
   return { ok: true, message: "Page saved." };
+}
+
+export async function saveExamAction(
+  courseId: number,
+  questions: { prompt: string; options: string[]; correctOption: number }[],
+): Promise<ActionResult> {
+  await requirePersona("admin");
+  if (!Id.safeParse(courseId).success) return { ok: false, message: "Course not found." };
+  const parsed = ExamInput.safeParse(questions);
+  if (!parsed.success) return firstError(parsed.error);
+  const result = await courses.saveExam(courseId, parsed.data);
+  if (!result.ok) return { ok: false, message: result.reason };
+  redirect(`/admin/courses/${courseId}`);
 }
 
 export async function deletePageAction(courseId: number, pageId: number): Promise<ActionResult> {
