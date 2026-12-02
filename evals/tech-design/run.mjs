@@ -2,7 +2,7 @@
 // Runs /tech-design headless on each case, then scores the run (score.mjs).
 // Each run gets its own throwaway git worktree of HEAD with the case's one-pager and acceptance criteria in
 // specs/<feature>/, so the skill sees the real steering, agents and code, and your working copy is never touched.
-// Each run is a fresh `claude -p` session: no prompts, a spend cap. Needs Claude Code v2.1.332 or later.
+// Each run is a fresh `claude -p` session: no prompts, a spend cap. Needs Claude Code v2.1.331 or later.
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import os from "node:os";

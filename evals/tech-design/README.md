@@ -22,7 +22,7 @@ The summary gives runs passed per case (k/n) and how often each gap was asked. M
 
 ## Run it
 
-Needs Claude Code v2.1.332 or later (`claude update`). Run it from a normal terminal, not from inside a Claude session.
+Needs Claude Code v2.1.331 or later (`claude update`).
 
 ```bash
 npm run eval:design                                 # 3 cases × 3 runs, about $1–3 per run

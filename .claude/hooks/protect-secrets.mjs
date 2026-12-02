@@ -1,4 +1,5 @@
-// PreToolUse (Bash|PowerShell) and PreSkillShellCommand: block shell commands that name a .env file.
+// PreToolUse (Bash|PowerShell): block shell commands that name a .env file. It also understands PreSkillShellCommand
+// input, but settings.json doesn't wire that event: it needs Claude Code 2.1.332, and older versions refuse to start.
 // A seatbelt for honest mistakes, not a lock: a script that opens the file itself gets past any text check.
 // The real protection is the Read deny rules in settings.json and keeping real secrets off the laptop.
 import { block, readInput } from "./lib.mjs";

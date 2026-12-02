@@ -6,7 +6,7 @@ Does `/plan-tasks` still turn an approved tech design into tasks a person can re
 
 ## Run it (a person runs it: each run is a real Claude Code session and costs tokens)
 
-Needs Claude Code v2.1.332 or later (`claude update`). Runs use the **last commit**, so commit skill changes first.
+Needs Claude Code v2.1.331 or later (`claude update`). Runs use the **last commit**, so commit skill changes first.
 
 ```bash
 npm run eval:tasks                                  # both cases, 3 runs each
@@ -15,9 +15,6 @@ npm run eval:tasks -- --model claude-sonnet-5-5     # same cases on another mode
 node evals/plan-tasks/score.mjs evals/plan-tasks/runs/<folder>   # rescore a saved run
 node evals/plan-tasks/score.mjs --self-test         # prove the scorer still passes good plans and fails bad ones
 ```
-
-(If `npm run eval:tasks` isn't wired yet, use `node evals/plan-tasks/run.mjs` with the same options.)
-
 Each run gets a throwaway git worktree with the case's approved spec in `specs/<feature>/` and the `evals/` folder removed, so the skill can't see the fixtures or the answers. Your working copy is never touched. Outputs (`tasks.md`, `state.md`, the session text) and `summary.md` are saved in `runs/` (git-ignored).
 
 **Cost:** about $1–2 a run (the skill plus its reader-test subagent), capped at $3. Both cases × 3 runs ≈ $6–12.

@@ -27,7 +27,7 @@ npm run test:e2e          # browser tests: starts its own in-memory Postgres + a
 
 **Windows:** the same commands work in PowerShell. Two things first:
 1. Install [Git for Windows](https://git-scm.com/download/win). Claude Code runs the skills' `` !`…` `` lines through its Git Bash; without it, every skill fails before it starts.
-2. Run `claude update` (needs v2.1.332 or later), then `npm run verify` once. It runs the harness check, the hook tests and the fast tests; when it ends with tests passing, the setup works on this laptop.
+2. Run `claude update` (needs v2.1.331 or later; the stable channel is fine), then `npm run verify` once. It runs the harness check, the hook tests and the fast tests; when it ends with tests passing, the setup works on this laptop.
 
 **Railway (deployed demo):** deploys go through the Railway CLI only: `railway up -s web --ci -m "<what changed>"`. Check a deploy with the read-only smoke test: `BASE_URL=<deploy url> npx playwright test smoke` (the other specs skip themselves, because they write data). `npm run db:reset:reference` resets the `db-reference` database.
 
@@ -49,4 +49,4 @@ npm run test:e2e          # browser tests: starts its own in-memory Postgres + a
 | `specs/<feature>/` | One folder per feature: one-pager, acceptance criteria, then what the skills write |
 | `evals/` | Do the skills still do their job? `code-reviewer/`: catches planted bugs (`npm run eval:reviewer`); `tech-design/`: asks about planted spec gaps instead of deciding them (`npm run eval:design`); `plan-tasks/`: small, ordered tasks that cover every AC (`npm run eval:tasks`). Each costs tokens; `npm run test:evals` checks the graders for free |
 
-Harness checks: `npm run check:harness` (steering index, headers, rule IDs, no line numbers) and `npm run test:hooks` (piped-JSON cases for every hook); `npm run verify` runs both plus `npm test`. Needs Claude Code v2.1.332 or later.
+Harness checks: `npm run check:harness` (steering index, headers, rule IDs, no line numbers) and `npm run test:hooks` (piped-JSON cases for every hook); `npm run verify` runs both plus `npm test`. Needs Claude Code v2.1.331 or later (stable channel). The `PreSkillShellCommand` hook event is left out on purpose: it needs 2.1.332, and on older versions a settings file naming it stops Claude Code at start.
