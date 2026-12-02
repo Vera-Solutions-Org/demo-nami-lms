@@ -19,3 +19,8 @@
 | T4 | AC-1 | AC-1 · writes a two-question exam from the course's edit page and reads it back | the course's edit page had no Exam section: `getByTestId('exam-summary')` not found, expected "No exam yet" | 2026-12-02 |
 | T6 | AC-4 | AC-4 · removes the exam from a Draft course | `deleteExam` stub returned `{ ok: true }` and removed nothing: 1 question still stored, expected 0 | 2026-12-02 |
 | T6 | AC-4 | AC-4 · refuses to remove a Live course's exam with the exam reason, and its questions stay | `deleteExam` stub returned `{ ok: true }` on a Live course, expected "Add an exam before setting the course Live." | 2026-12-02 |
+| T7 | AC-7 | AC-7 · counts right answers out of the number of questions | `scoreExam` stub returned `{ ok: true, correct: 0, total: 0 }`, expected 2 of 3 | 2026-12-02 |
+| T7 | AC-7 | AC-7 · scores 0 of 1 as 0%, 1 of 3 as 33%, 2 of 3 as 67% and 5 of 5 as 100% | `scorePercent` stub returned 0 for 1 of 3, expected 33 | 2026-12-02 |
+| T7 | AC-6 | AC-6 · refuses answers that leave a question unanswered | `scoreExam` stub returned `{ ok: true }`, expected "Answer every question before submitting." | 2026-12-02 |
+| T7 | AC-6 | AC-6 · refuses two answers to one question | `scoreExam` stub returned `{ ok: true }`, expected "Pick one answer per question." | 2026-12-02 |
+| T7 | — | refuses an answer that isn't one of that question's own answers | `scoreExam` stub returned `{ ok: true }`, expected the "exam has changed" refusal | 2026-12-02 |

@@ -49,3 +49,41 @@ export function validateExam(exam: ExamInput): RuleResult {
   }
   return { ok: true };
 }
+
+/** A stored question as scoring needs it: its id and its answers' ids, with the correct one marked. */
+export type ScoringQuestion = { id: number; options: { id: number; correct: boolean }[] };
+/** One of the learner's answers: which answer they picked for which question. */
+export type Answer = { questionId: number; optionId: number };
+export type ScoreResult = { ok: true; correct: number; total: number } | { ok: false; reason: string };
+
+export const EXAM_CHANGED = "This exam has changed. Reload to see the new version.";
+
+/**
+ * Checks a learner's answers against the exam and counts how many are right out of how many (AC-7).
+ * Every question weighs the same. Refused: an answer to a question that isn't in the exam, or with an
+ * answer that isn't one of that question's own (the exam changed under the learner); two answers to one
+ * question; a question left unanswered (Q6 A).
+ */
+export function scoreExam(questions: ScoringQuestion[], answers: Answer[]): ScoreResult {
+  const byId = new Map(questions.map((q) => [q.id, q]));
+  for (const answer of answers) {
+    const question = byId.get(answer.questionId);
+    if (!question || !question.options.some((o) => o.id === answer.optionId)) {
+      return { ok: false, reason: EXAM_CHANGED };
+    }
+  }
+
+  const answered = new Set(answers.map((a) => a.questionId));
+  if (answered.size !== answers.length) return { ok: false, reason: "Pick one answer per question." };
+  if (answered.size !== questions.length) return { ok: false, reason: "Answer every question before submitting." };
+
+  const correct = answers.filter((a) =>
+    byId.get(a.questionId)!.options.some((o) => o.id === a.optionId && o.correct),
+  ).length;
+  return { ok: true, correct, total: questions.length };
+}
+
+/** Right out of total as a percentage, rounded to the nearest whole number: 1 of 3 is 33, 2 of 3 is 67 (Q5 A). */
+export function scorePercent(correct: number, total: number): number {
+  return Math.round((correct / total) * 100);
+}

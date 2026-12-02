@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { validateExam, type ExamInput, type QuestionInput } from "./exam";
+import {
+  scoreExam,
+  scorePercent,
+  validateExam,
+  type Answer,
+  type ExamInput,
+  type QuestionInput,
+  type ScoringQuestion,
+} from "./exam";
 
 function question(n: number, overrides: Partial<QuestionInput> = {}): QuestionInput {
   return {
@@ -97,6 +105,69 @@ describe("validateExam", () => {
     expect(validateExam({ questions: [dup] })).toEqual({
       ok: false,
       reason: "Question 1 has two answers with the same text.",
+    });
+  });
+});
+
+/** Question n has id n*10 and answers n*10+1 … n*10+4; the first is correct. */
+function stored(count: number): ScoringQuestion[] {
+  return Array.from({ length: count }, (_, i) => {
+    const id = (i + 1) * 10;
+    return { id, options: [1, 2, 3, 4].map((k) => ({ id: id + k, correct: k === 1 })) };
+  });
+}
+
+/** Answers the first `right` questions correctly and the rest with a wrong answer. */
+function answers(questions: ScoringQuestion[], right: number): Answer[] {
+  return questions.map((q, i) => ({ questionId: q.id, optionId: q.id + (i < right ? 1 : 2) }));
+}
+
+/** Scores the answers, then turns the score into a percentage, as the submit will. */
+function percentFor(count: number, right: number): number {
+  const questions = stored(count);
+  const result = scoreExam(questions, answers(questions, right));
+  if (!result.ok) throw new Error(result.reason);
+  return scorePercent(result.correct, result.total);
+}
+
+describe("scoreExam and scorePercent", () => {
+  it("AC-7 · counts right answers out of the number of questions", () => {
+    const questions = stored(3);
+    expect(scoreExam(questions, answers(questions, 2))).toEqual({ ok: true, correct: 2, total: 3 });
+  });
+
+  it("AC-7 · scores 0 of 1 as 0%, 1 of 3 as 33%, 2 of 3 as 67% and 5 of 5 as 100%", () => {
+    expect(percentFor(1, 0)).toBe(0);
+    expect(percentFor(3, 1)).toBe(33);
+    expect(percentFor(3, 2)).toBe(67);
+    expect(percentFor(5, 5)).toBe(100);
+  });
+
+  it("AC-6 · refuses answers that leave a question unanswered", () => {
+    const questions = stored(2);
+    expect(scoreExam(questions, answers(questions, 2).slice(0, 1))).toEqual({
+      ok: false,
+      reason: "Answer every question before submitting.",
+    });
+  });
+
+  it("AC-6 · refuses two answers to one question", () => {
+    const questions = stored(2);
+    const twice = [...answers(questions, 2), { questionId: 10, optionId: 12 }];
+    expect(scoreExam(questions, twice)).toEqual({ ok: false, reason: "Pick one answer per question." });
+  });
+
+  it("refuses an answer that isn't one of that question's own answers", () => {
+    const questions = stored(2);
+    // Question 10 answered with question 20's answer.
+    expect(scoreExam(questions, [{ questionId: 10, optionId: 21 }, { questionId: 20, optionId: 22 }])).toEqual({
+      ok: false,
+      reason: "This exam has changed. Reload to see the new version.",
+    });
+    // A question that isn't in the exam (it was replaced by a save).
+    expect(scoreExam(questions, [...answers(questions, 2), { questionId: 99, optionId: 991 }])).toEqual({
+      ok: false,
+      reason: "This exam has changed. Reload to see the new version.",
     });
   });
 });

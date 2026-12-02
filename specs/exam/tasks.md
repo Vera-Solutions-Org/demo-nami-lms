@@ -80,7 +80,7 @@ Tasks are built in this order; each needs the ones before it. PR 1 is the exam's
 - Domain: a new rule that turns right-out-of-total into a percentage rounded to the nearest whole number (Q5).
 **Works when:** the unit tests pass for 0 of 1 (0%), 1 of 3 (33%), 2 of 3 (67%) and 5 of 5 (100%), and for each of the three refusals.
 **Reviewer checks:** every question weighs the same and rounding is to nearest, not down (AC-7 · The learner sees their score, Q5); scoring lives only here, so the server can't re-decide it elsewhere (R3).
-- [ ] done
+- [x] done
 
 ### T8 · The learner's read of a Live course carries its exam, without the correct answers
 **What changes**
