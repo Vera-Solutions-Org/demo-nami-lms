@@ -1,5 +1,5 @@
 # Tasks: Exam
-> 11 tasks · 4 PRs · Reader: tech lead, approve order and scope
+> 13 tasks · 5 PRs · Reader: tech lead, approve order and scope · T12–T13 added from review 1 (accepted findings, `specs/exam/review.md`)
 > Reader test: 4/4 core and 8/10 own questions answered from the doc · 11 blocking spots: 9 fixed, 2 rejected · 16 minor: 12 fixed
 > Key: AC-n are in the acceptance criteria; Qn and "Q1 A" are the tech design's answered questions; Rn are the coding rules; "test rule T3" is in the test rules. Risk: **high** = decides who may do or see something, or changes the database; **medium** = a new screen or action over a rule that's already tested; **low** = a pure rule or a screen that only hides.
 
@@ -17,6 +17,8 @@
 | T9 | Submitting answers scores them and records the completion with the score, once | AC-6, AC-7, AC-8 | 3 | high |
 | T10 | Learner takes the exam after the last page and sees their score | AC-5, AC-6, AC-7 | 4 | medium |
 | T11 | A learner who has submitted comes back to their score, never to the exam | AC-8 | 4 | low |
+| T12 | The phone screenshot run takes the exam again and keeps its course-complete shot (review finding 1) | AC-5, AC-7 | 5 | low |
+| T13 | Scoring refuses an exam with no questions, so a percentage is never worked out of zero (review finding 2) | AC-7 | 5 | low |
 
 Tasks are built in this order; each needs the ones before it. PR 1 is the exam's rule, its storage and closing the old way around it: T3 comes before any screen can create an exam, so from PR 1 on nobody can skip an exam. PR 2 is the admin side: the form (T4) comes before the go-live rule (T5) because existing browser tests that set a course Live must write an exam through that form first, and removing an exam (T6) uses the go-live rule's reason. PR 3 is the learner's server side, where the score, the hidden correct answers and "only once" are decided, proven by data tests. PR 4 is the learner's screens. Between PR 2 and PR 4, a Live course that gets an exam can't be completed yet, so **the demo is deployed only after PR 4** (a person deploys; see Notes).
 
@@ -120,6 +122,21 @@ Tasks are built in this order; each needs the ones before it. PR 1 is the exam's
 **Works when:** the T10 browser test goes on (same PR): the learner opens the course again, reads to the last page and sees no exam and no Submit button, and the course-complete screen still shows "Your score: 50%" (AC-8 · No retakes).
 **Reviewer checks:** this screen only hides the exam; "no retakes" itself is proven by T9's data test, where a second submit keeps the first score (R5).
 - [x] done
+
+### T12 · The phone screenshot run takes the exam again and keeps its course-complete shot (review finding 1)
+**What changes**
+- Tests: the phone run of the screenshot spec no longer skips the end of the course when it ends with an exam. It answers the exam, submits, waits for the course-complete screen and takes its course-complete shot again, as it did before T5. The skip added in T5 goes.
+**Works when:** `npm run test:e2e` passes and the phone run saves the course-complete shot again, showing the score (AC-5 · The exam is the final screen, AC-7 · The learner sees their score).
+**Reviewer checks:** the phone run's coverage is back to what it was before T5, plus the exam (test rule T3); nothing else in the spec changes.
+- [ ] done
+
+### T13 · Scoring refuses an exam with no questions, so a percentage is never worked out of zero (review finding 2)
+**What changes**
+- Domain: the scoring rule refuses an exam with no questions, with the "This exam has changed. Reload to see the new version." reason, so the percentage is never worked out of zero.
+- Backend: the submit relies on that rule and drops its own "no questions" check.
+**Works when:** a new unit test shows that scoring an exam with no questions is refused with that reason, and the existing data test for a Live course whose exam is gone still passes (AC-7 · The learner sees their score).
+**Reviewer checks:** the decision is in the domain rule only (R3); the data layer just calls it.
+- [ ] done
 
 ---
 ## Notes
