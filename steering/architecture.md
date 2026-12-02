@@ -31,6 +31,7 @@ The two personas are separate halves of the app: `app/admin/**` with `lib/data/c
 | An admin form | `components/admin/page-form.tsx` (controlled state, `useTransition`, inline `role="alert"` error, toast on success) | — | consistency |
 | A destructive admin button | `components/admin/page-list.tsx` (`AlertDialog` to confirm) | — | consistency |
 | A domain rule + test | `canGoLive` + `lib/domain/course.test.ts` | — | R3 |
+| A test that a write is refused, or happens once | `lib/data/learning.test.ts` (its own people and courses, real Postgres) | Asserting on seeded rows | R5, R9, T4 |
 
 ## Relationships: what breaks if you touch it
 

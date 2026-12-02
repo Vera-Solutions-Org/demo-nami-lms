@@ -2,7 +2,7 @@
 // Checks specs/<feature>/tech-design.md against the agreed format (steering/conventions.md, /tech-design template).
 // --final also requires the reader-test line at the top (added after the doc-reader pass).
 import { existsSync } from "node:fs";
-import { LINE_REF, abs, featureArg, findVague, parseACs, parseRuleIds, read, reporter, section, splitAppendix, tableRows } from "./lib.mjs";
+import { LINE_REF, PLACEHOLDER, READER_TEST, abs, featureArg, findVague, parseACs, parseRuleIds, read, reporter, section, splitAppendix, tableRows } from "./lib.mjs";
 
 const feature = featureArg("node .claude/scripts/check-tech-design.mjs <feature> [--final]");
 const final = process.argv.includes("--final");
@@ -72,7 +72,10 @@ for (const row of evidence) {
 if (evidence.length) r.ok("evidence paths checked");
 
 // 7. Cited IDs exist.
-const acs = parseACs(read(`specs/${feature}/acceptance-criteria.md`) ?? "");
+const acDoc = read(`specs/${feature}/acceptance-criteria.md`);
+const acs = parseACs(acDoc ?? "");
+if (!acDoc) r.fail(`specs/${feature}/acceptance-criteria.md is missing`);
+else if (!acs.length) r.fail(`no acceptance criteria found in specs/${feature}/acceptance-criteria.md: each needs a heading like "### AC-1 · <title>"`);
 const acIds = new Set(acs.filter((a) => !a.withdrawn).map((a) => a.id));
 const citedAcs = [...new Set(doc.match(/\bAC-\d+\b/g) ?? [])];
 const unknownAcs = citedAcs.filter((id) => !acIds.has(id));
@@ -86,10 +89,12 @@ const lineRefs = doc.match(LINE_REF) ?? [];
 r.check(!lineRefs.length, "no line-number references", `line references (use path + name instead): ${lineRefs.join(", ")}`);
 const vague = findVague(top);
 r.check(!vague.length, "no vague words above the appendix", `vague words: ${vague.join(", ")}. Say what exactly`);
+const placeholders = top.replace(READER_TEST, "").match(PLACEHOLDER) ?? [];
+r.check(!placeholders.length, "no template placeholders left", `template placeholders still in the doc: ${[...new Set(placeholders)].slice(0, 3).join(", ")}`);
 const shortLines = (section(doc, "In short") ?? "").trim().split("\n").filter(Boolean).length;
 if (shortLines > 6) r.warn(`"In short" is ${shortLines} lines; aim for 3–5`);
 
 // 9. Reader test recorded on top (final pass only).
-if (final) r.check(/^> Reader test:/m.test(top), "reader-test line on top", `no "> Reader test:" line under the title: run the doc-reader pass and record it`);
+if (final) r.check(READER_TEST.test(top), "reader-test line on top", `no "> Reader test: <n>/<n> …" line with real numbers under the title: run the doc-reader pass and record it`);
 
 r.done();

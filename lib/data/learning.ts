@@ -58,7 +58,8 @@ export async function getLiveCourse(slug: string, learnerId: number): Promise<Le
  */
 export async function completeCourse(slug: string, learnerId: number): Promise<boolean> {
   return sql.begin(async (tx) => {
-    const [course] = await tx<{ id: number }[]>`select id from courses where slug = ${slug} and status = 'live'`;
+    // Lock the course row, so it can't be set back to Draft between this check and the insert (R2).
+    const [course] = await tx<{ id: number }[]>`select id from courses where slug = ${slug} and status = 'live' for update`;
     if (!course) return false;
     await tx`
       insert into course_completions (course_id, learner_id) values (${course.id}, ${learnerId})

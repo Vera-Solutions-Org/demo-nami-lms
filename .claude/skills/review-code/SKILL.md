@@ -1,7 +1,7 @@
 ---
 name: review-code
 description: Reviews a feature branch with a fresh-eyes reviewer against REVIEW.md, then verifies every finding (real rule, changed line), shows a ranked, capped table and records the person's accept / revise / reject / escalate on each. Use after /build-feature, or when someone says "review the code", "review [feature]", "/review-code [feature]".
-argument-hint: [feature] [base branch, default main]
+argument-hint: [feature] [base, default the branch base in state.md]
 disable-model-invocation: true
 ---
 # review-code
@@ -17,7 +17,7 @@ Goal: a review a person can act on in about 5 minutes: verdict first, existing t
 !`node .claude/scripts/print.mjs REVIEW.md specs/$0/state.md`
 
 ## 2. Steps
-1. **Collect the diff:** `node .claude/skills/review-code/scripts/collect-diff.mjs $0 $1` (base defaults to `main`). It writes the diff to `.claude/tmp/review-$0.diff` and prints the changed files and any existing tests that changed. If there's nothing to review, stop. If it notes uncommitted changes, tell the person they aren't in the review.
+1. **Collect the diff:** `node .claude/skills/review-code/scripts/collect-diff.mjs $0 $1`. The base is the commit on `state.md`'s Branch line (where `/build-feature` started the branch), or `$1` if given, else `main`. It writes the diff to `.claude/tmp/review-$0.diff` and prints the changed files and any existing tests that changed. If there's nothing to review, stop. If it notes uncommitted changes, tell the person they aren't in the review.
 2. **Start `code-reviewer`.** Its task message contains: the feature name `$0`, the diff path, the changed-file list from step 1, and **the full text of REVIEW.md as printed above, copied verbatim** (that's its rubric; a summary would drift). Wait for its report.
 3. **Save the report** verbatim to `specs/$0/review.md` under `## Reviewer report`, with a header line: base, head, date, "code-reviewer".
 4. **Verify:** `node .claude/skills/review-code/scripts/check-findings.mjs $0`. Paste its output under `## Verification`.

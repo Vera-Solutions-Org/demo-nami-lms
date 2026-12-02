@@ -60,8 +60,11 @@ const rows = report.split("\n").filter((l) => /^\|\s*\d+\s*\|/.test(l)).map((l) 
 const kept = [];
 const dropped = [];
 const NEAR = 2; // reviewers sometimes count a line or two off
+// Reviewers decorate cells ("**must fix**", "`R2`", "must-fix"); compare the words, not the markup.
+const plain = (s) => s.replace(/[*`_]/g, "").replace(/-/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
 for (const row of rows) {
-  const [n, loc = "", rule = "", , severity = ""] = row;
+  const [n, loc = "", rule = "", , rawSeverity = ""] = row;
+  const severity = plain(rawSeverity);
   const m = /`?([^`:\s]+):(\d+)`?/.exec(loc);
   const ruleId = (/\b([RST]\d+)\b/.exec(rule) ?? [])[1];
   const why = [];
@@ -73,10 +76,10 @@ for (const row of rows) {
     else if (![...lines].some((x) => Math.abs(x - ln) <= NEAR)) why.push(`${m[1]}:${ln} isn't a line this diff added or changed (pre-existing code)`);
   }
   if (!ruleId || !ruleIds.has(ruleId)) why.push(`rule "${rule}" isn't in REVIEW.md`);
-  if (!/^(must fix|should fix|nit)$/i.test(severity)) why.push(`severity "${severity}" isn't must fix / should fix / nit`);
+  if (!/^(must fix|should fix|nit)$/.test(severity)) why.push(`severity "${rawSeverity}" isn't must fix / should fix / nit`);
   (why.length ? dropped : kept).push({ n, loc, ruleId, severity, why });
 }
-const nits = kept.filter((f) => /^nit$/i.test(f.severity));
+const nits = kept.filter((f) => f.severity === "nit");
 for (const extra of nits.slice(3)) {
   kept.splice(kept.indexOf(extra), 1);
   dropped.push({ ...extra, why: ["over the 3-nit cap"] });

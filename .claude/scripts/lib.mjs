@@ -25,7 +25,8 @@ export function reporter(title) {
       lines.push(`  ! ${msg}`);
     },
     check(cond, okMsg, failMsg) {
-      cond ? this.ok(okMsg) : this.fail(failMsg);
+      if (cond) this.ok(okMsg);
+      else this.fail(failMsg);
       return cond;
     },
     done() {
@@ -36,10 +37,13 @@ export function reporter(title) {
   };
 }
 
-/** Acceptance criteria from `### AC-n · title` headings. Withdrawn ones end with "(withdrawn)". */
+/**
+ * Acceptance criteria from headings like `### AC-3 · title`. People type this file by hand, so `##` or `###`
+ * and any of `· : - – —` as the separator are accepted. Withdrawn ones end with "(withdrawn)".
+ */
 export function parseACs(markdown) {
   const acs = [];
-  for (const m of markdown.matchAll(/^###\s+(AC-\d+)\s*·\s*(.+)$/gm)) {
+  for (const m of markdown.matchAll(/^#{2,4}\s+\**(AC-\d+)\**\s*[·:\-–—.]\s*(.+)$/gm)) {
     acs.push({ id: m[1], title: m[2].trim(), withdrawn: /\(withdrawn\)\s*$/i.test(m[2]) });
   }
   return acs;
@@ -76,6 +80,12 @@ export function tableRows(text) {
     .slice(1)
     .map((l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim()));
 }
+
+/** Template placeholders left in a doc, like `<Feature>` or `<3–5 plain lines…>`. */
+export const PLACEHOLDER = /<[A-Za-z0-9][^<>\n]{2,}>/g;
+
+/** The reader-test line, with real numbers in it (not the template's placeholder). */
+export const READER_TEST = /^> Reader test: .*\d+\/\d+/m;
 
 /** `path:123` style line references (allowed only in review findings on a diff). */
 export const LINE_REF = /\b[\w./@-]+\.(?:ts|tsx|js|mjs|sql|md|json|css):\d+\b/g;

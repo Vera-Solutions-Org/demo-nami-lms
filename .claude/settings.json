@@ -1,6 +1,5 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "requiredMinimumVersion": "2.1.332",
   "permissions": {
     "disableBypassPermissionsMode": "disable",
     "allow": [
@@ -10,7 +9,7 @@
       "Bash(npm run test:e2e)",
       "Bash(npm run check:harness)",
       "Bash(npm run test:hooks)",
-      "Bash(npx tsc --noEmit)",
+      "Bash(npm run typecheck)",
       "Bash(npx playwright test *)",
       "Bash(node .claude/scripts/print.mjs *)",
       "Bash(node .claude/scripts/check-tech-design.mjs *)",
@@ -23,19 +22,27 @@
       "Bash(git log *)",
       "Bash(git add *)",
       "Bash(git commit *)",
+      "Bash(git switch *)",
       "PowerShell(npm test)",
       "PowerShell(npm run test)",
       "PowerShell(npm run lint)",
       "PowerShell(npm run test:e2e)",
       "PowerShell(npm run check:harness)",
-      "PowerShell(npx tsc --noEmit)",
+      "PowerShell(npm run test:hooks)",
+      "PowerShell(npm run typecheck)",
       "PowerShell(npx playwright test *)",
       "PowerShell(node .claude/scripts/print.mjs *)",
       "PowerShell(node .claude/scripts/check-tech-design.mjs *)",
       "PowerShell(node .claude/scripts/check-tasks.mjs *)",
       "PowerShell(node .claude/scripts/check-ac-tests.mjs *)",
       "PowerShell(node .claude/skills/review-code/scripts/collect-diff.mjs *)",
-      "PowerShell(node .claude/skills/review-code/scripts/check-findings.mjs *)"
+      "PowerShell(node .claude/skills/review-code/scripts/check-findings.mjs *)",
+      "PowerShell(git status *)",
+      "PowerShell(git diff *)",
+      "PowerShell(git log *)",
+      "PowerShell(git add *)",
+      "PowerShell(git commit *)",
+      "PowerShell(git switch *)"
     ],
     "ask": [
       "Bash(npm run db:migrate*)",
@@ -68,6 +75,7 @@
       "Read(.env.*)",
       "Read(!.env.example)",
       "Read(./evals/**/expected.json)",
+      "Read(./evals/**/README.md)",
       "Edit(./.claude/settings.json)",
       "Edit(./.claude/hooks/**)",
       "Edit(./.claude/scripts/**)",

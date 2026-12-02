@@ -1,4 +1,4 @@
-// Stop: run the unit tests before Claude hands back, but only when code changed since the last result.
+// Stop: run the fast tests (Vitest: unit + data) before Claude hands back, but only when code changed since the last result.
 // Its own cap of 3 blocks per change (the built-in cap resets on every tool call), then it gives up and tells
 // the person with a systemMessage. Never blocks a reply that's a question to the person.
 import { createHash } from "node:crypto";
@@ -14,13 +14,24 @@ const git = (...a) => spawnSync("git", a, { cwd: root, encoding: "utf8" }).stdou
 
 // Only code the unit tests can judge. Specs, steering and docs changes don't need a test run.
 const CODE = /^(app|lib|components|db)\//;
-const changed = git("status", "--porcelain").split(/\r?\n/).map((l) => l.slice(3).replace(/^"|"$/g, "")).filter((f) => CODE.test(f));
+// -uall lists every new file (not just its folder), so edits to not-yet-committed files count too.
+const changed = git("status", "--porcelain", "-uall").split(/\r?\n/).map((l) => l.slice(3).replace(/^"|"$/g, "").replace(/^.* -> /, "")).filter((f) => CODE.test(f));
 if (!changed.length) process.exit(0);
 
 // A question to the person isn't "done": don't send Claude back to work.
 if (/\?\s*$/.test(String(input.last_assistant_message ?? "").trim())) process.exit(0);
 
-const fingerprint = createHash("sha1").update(git("diff", "HEAD", "--", ...changed) + changed.join("\n")).digest("hex");
+// Fingerprint = the changed files' current contents, so any further edit (tracked or new) reruns the tests.
+const hash = createHash("sha1");
+for (const f of changed.sort()) {
+  hash.update(f + "\0");
+  try {
+    hash.update(readFileSync(path.join(root, f)));
+  } catch {
+    hash.update("(deleted)");
+  }
+}
+const fingerprint = hash.digest("hex");
 const stateFile = path.join(tmpdir(), `stepladder-stop-tests-${input.session_id ?? "nosession"}.json`);
 let state = { done: "", blocks: 0 };
 try {
@@ -46,5 +57,5 @@ if (state.blocks >= 3) {
 save({ done: "", blocks: state.blocks + 1 });
 logEvent(input, { decision: "block", rule: "hook:stop-run-tests", attempt: state.blocks + 1 });
 const tail = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split(/\r?\n/).slice(-30).join("\n");
-console.error(`Unit tests fail (try ${state.blocks + 1} of 3). Fix the code, not the test (T3), then finish.\n${tail}`);
+console.error(`The fast tests (npm test: unit + data) fail (try ${state.blocks + 1} of 3). Fix the code, not the test (T3), then finish.\n${tail}`);
 process.exit(2);

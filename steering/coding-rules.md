@@ -15,9 +15,9 @@
 
 **R3. Business rules are pure functions in `lib/domain/*`, each with a unit test beside it.** Pages, actions and queries call them; they don't re-decide. Why: rules are tested in milliseconds without a database, and change in one place. See `canGoLive` in `lib/domain/course.ts`, used by `setCourseStatus`.
 
-**R4. A Server Action does four things, in order:** `requirePersona(...)` → validate every argument with zod (`safeParse`; ids with the shared `Id` schema) → one `lib/data` call → return `ActionResult` or `redirect()`. Why: an action is a public endpoint; anyone can call it with any arguments. See `setStatusAction` in `app/admin/actions.ts`.
+**R4. A Server Action does four things, in order:** `requirePersona(...)` → validate every argument with zod (`safeParse`; ids and slugs with `Id` and `Slug` from `lib/validation.ts`) → one `lib/data` call → return `ActionResult` or `redirect()`. Why: an action is a public endpoint; anyone can call it with any arguments. See `setStatusAction` in `app/admin/actions.ts`.
 
-**R5. The server enforces every rule; the UI only hides.** Hiding or disabling a button is never the check. The action or data function re-checks the rule against the database. Why: a learner can call any Server Action directly from the browser.
+**R5. The server enforces every rule; the UI only hides.** Hiding or disabling a button is never the check. The data function re-checks the rule against the database, inside its transaction. Why: a learner can call any Server Action directly from the browser, and a check in the data function is one a data test can prove. See `completeCourse` in `lib/data/learning.ts` (refuses a course that isn't Live).
 
 **R6. A Live course always passes the go-live rules, after every write, not only when its status changes.** Any write that removes or changes something a Live course needs re-runs the rule inside the same transaction and refuses with the rule's reason. Why: learners must never open a Live course that's broken. **Known gap, don't copy it:** `deletePage` in `lib/data/courses.ts` lets an admin delete the last page of a Live course, because `canGoLive` only runs in `setCourseStatus`.
 

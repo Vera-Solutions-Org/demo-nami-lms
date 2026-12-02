@@ -1,11 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { completeCourse } from "@/lib/data/learning";
 import { requirePersona } from "@/lib/session";
-
-const Slug = z.string().regex(/^[a-z0-9-]+$/).max(120);
+import { Slug } from "@/lib/validation";
 
 /** The learner clicks Complete on the final page. */
 export async function completeCourseAction(slug: string): Promise<{ ok: false; message: string } | void> {

@@ -23,11 +23,13 @@ function findings(text) {
     .map((l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim()))
     .map(([, loc = "", rule = "", , severity = ""]) => {
       const m = /`?([^`:\s]+):(\d+)/.exec(loc);
-      return { file: m?.[1] ?? "", line: Number(m?.[2] ?? 0), rule: /\b([RST]\d+)\b/.exec(rule)?.[1] ?? rule, severity: severity.toLowerCase() };
+      // Same reading of a severity cell as check-findings.mjs: ignore markup, "must-fix" = "must fix".
+      const plain = severity.replace(/[*`_]/g, "").replace(/-/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+      return { file: m?.[1] ?? "", line: Number(m?.[2] ?? 0), rule: /\b([RST]\d+)\b/.exec(rule)?.[1] ?? rule, severity: plain };
     });
 }
 const matches = (f, target) => f.file === target.file && target.lines.some((l) => Math.abs(l - f.line) <= NEAR) && target.rules.includes(f.rule);
-const serious = (f) => /must|should/.test(f.severity);
+const serious = (f) => f.severity === "must fix" || f.severity === "should fix";
 
 const files = readdirSync(runDir).filter((f) => /^c\d+-r\d+\.md$/.test(f));
 const byCase = new Map();

@@ -7,12 +7,12 @@ import * as courses from "@/lib/data/courses";
 import { parseStatus } from "@/lib/domain/course";
 import { isBlankRichText } from "@/lib/domain/rich-text";
 import { requirePersona } from "@/lib/session";
+import { Id } from "@/lib/validation";
 
 // Every action: check the persona, validate the input, then call lib/data (one transaction each).
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; message: string };
 
-const Id = z.number().int().positive();
 const CourseInput = z.object({
   title: z.string().trim().min(1, "Give the course a title.").max(120, "Keep the title under 120 characters."),
   summary: z.string().trim().max(300, "Keep the summary under 300 characters."),

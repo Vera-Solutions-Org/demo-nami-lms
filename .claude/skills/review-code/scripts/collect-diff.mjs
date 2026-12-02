@@ -1,15 +1,25 @@
 // node .claude/skills/review-code/scripts/collect-diff.mjs <feature> [base=main]
 // Writes the committed diff of this branch against <base> to .claude/tmp/review-<feature>.diff for the reviewer,
 // and prints what a person needs first: the range, the changed files, and which existing tests changed.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
-const [feature, base = "main"] = process.argv.slice(2);
-if (!feature || !/^[a-z0-9-]+$/.test(feature) || !/^[\w./-]+$/.test(base)) {
-  console.error("Usage: collect-diff.mjs <feature> [base=main]");
+const [feature, baseArg] = process.argv.slice(2);
+if (!feature || !/^[a-z0-9-]+$/.test(feature)) {
+  console.error("Usage: collect-diff.mjs <feature> [base]");
+  process.exit(2);
+}
+// Base: the argument, else the commit /build-feature recorded on state.md's Branch line, else main.
+let stateBase = null;
+try {
+  stateBase = /\*\*Branch:\*\*.*?base\s+`?([0-9a-f]{7,40})/.exec(readFileSync(path.join(ROOT, "specs", feature, "state.md"), "utf8"))?.[1] ?? null;
+} catch {}
+const base = baseArg || stateBase || "main";
+if (!/^[\w./-]+$/.test(base)) {
+  console.error(`Not a valid base: ${base}`);
   process.exit(2);
 }
 const git = (...args) => {

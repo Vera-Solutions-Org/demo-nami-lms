@@ -14,7 +14,8 @@
 | Page or route | `app/admin/**` or `app/learn/**`, with its own `loading.tsx` |
 | Server Action | the persona's `actions.ts` (`app/admin/actions.ts`, `app/learn/actions.ts`) |
 | Database reads and writes | `lib/data/<area>.ts` (`courses.ts` admin side, `learning.ts` learner side; a new area gets its own file) |
-| Business rule | `lib/domain/<area>.ts` + `lib/domain/<area>.test.ts` |
+| Business rule | `lib/domain/<area>.ts` + `lib/domain/<area>.test.ts` (unit test) |
+| Test of a read or write (once only, Live only, one transaction, refused when…) | `lib/data/<area>.test.ts` (data test: real Postgres, its own rows) |
 | Component | `components/admin/` (admin only), `components/app/` (shared or learner); `components/ui/` is shadcn's |
 | Schema change | `db/migrations/00N_<what>.sql`, and seed data in `db/seed/seed.mjs` if the demo needs it |
 
@@ -39,13 +40,26 @@
 # State: <Feature>
 > For a new session or a teammate. Rewritten after every step.
 
-**Phase:** <Tech design drafted | Tech design approved | Tasks approved | Building | Review | Done> · tech design approved (<who>, <date>) · tasks approved (<who>, <date>)
+**Phase:** <one of the phases below> · tech design approved (<who>, <date>) · tasks approved (<who>, <date>)
+**Branch:** <feature branch> · base <commit the branch started from>
 **Progress:** <n> of <m> tasks done (from the checkboxes in tasks.md)
 **Now:** <Tn · title, or the step in progress>
 **Blocked on:** <nothing | what, and who can unblock it>
 **Changed from the plan:** <one line per change, with who agreed, or "nothing">
 **Next:** <the next command to run, e.g. /build-feature exam T4>
 ```
+
+**Phases, in order, and who writes each** (the next skill checks for them, so use these exact words):
+
+| Phase | Written by | The next step checks for it |
+|---|---|---|
+| Tech design drafted | `/tech-design` (draft ready) | — |
+| Tech design approved | `/tech-design` (after the person approves) | `/plan-tasks` won't start without it |
+| Tasks drafted | `/plan-tasks` (draft ready) | — |
+| Tasks approved | `/plan-tasks` (after the person approves) | `/build-feature` won't start without it (or Building) |
+| Building | `/build-feature` | — |
+| Review | `/review-code` | — |
+| Done | a person, when the PR merges | — |
 
 ## Naming
 
@@ -57,6 +71,6 @@
 
 A task is done when all of these hold, in this order:
 1. Its first test was **seen failing for the right reason**, and that's recorded in `test-evidence.md`.
-2. `npm test`, `npx tsc --noEmit` and `npm run lint` pass. If the task changed a screen, `npm run test:e2e` passes too.
+2. `npm test`, `npm run typecheck` and `npm run lint` pass. If the task changed a screen, `npm run test:e2e` passes too.
 3. Its **Works when** line in `tasks.md` is true, checked by running it.
 4. Its box in `tasks.md` is ticked, `state.md` is rewritten, and the work is one commit `Tn: …`.

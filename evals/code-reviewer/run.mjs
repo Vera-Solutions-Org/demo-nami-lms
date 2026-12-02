@@ -34,11 +34,13 @@ ${review}`;
 console.log(`Reviewer eval → ${path.relative(ROOT, outDir)} · cases ${cases.join(", ")} · ${runs} run(s) each${model ? ` · model ${model}` : ""}`);
 for (const c of cases) {
   for (let n = 1; n <= runs; n++) {
-    const cli = ["-p", task(c), "--agent", "code-reviewer", "--permission-mode", "dontAsk", "--allowedTools", "Read,Glob,Grep", "--max-budget-usd", "2", "--output-format", "text"];
+    // The prompt goes in on stdin, not as an argument: REVIEW.md holds | < > and quotes that a Windows
+    // shell would mangle, and no shell is needed (claude is a real executable).
+    const cli = ["-p", "--agent", "code-reviewer", "--permission-mode", "dontAsk", "--allowedTools", "Read", "Glob", "Grep", "--max-budget-usd", "2", "--output-format", "text"];
     if (model) cli.push("--model", model);
-    const r = spawnSync("claude", cli, { cwd: ROOT, encoding: "utf8", timeout: 600_000, shell: process.platform === "win32", maxBuffer: 16 * 1024 * 1024 });
+    const r = spawnSync("claude", cli, { cwd: ROOT, input: task(c), encoding: "utf8", timeout: 600_000, maxBuffer: 16 * 1024 * 1024 });
     const file = path.join(outDir, `${c}-r${n}.md`);
-    writeFileSync(file, r.status === 0 ? r.stdout : `RUN FAILED (exit ${r.status})\n${r.stderr}`);
+    writeFileSync(file, r.status === 0 ? r.stdout : `RUN FAILED (exit ${r.status})\n${r.error?.message ?? ""}\n${r.stderr ?? ""}`);
     console.log(`  ${c} run ${n}: ${r.status === 0 ? "saved" : `failed (exit ${r.status})`}`);
   }
 }

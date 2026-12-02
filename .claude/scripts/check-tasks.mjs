@@ -1,7 +1,7 @@
 // node .claude/scripts/check-tasks.mjs <feature> [--final]
 // Checks specs/<feature>/tasks.md: format, AC coverage, no copied AC text, no paths or code names in task blocks.
 // --final also requires the reader-test line at the top.
-import { LINE_REF, featureArg, findVague, parseACs, parseRuleIds, read, reporter, section, tableRows } from "./lib.mjs";
+import { LINE_REF, PLACEHOLDER, READER_TEST, featureArg, findVague, parseACs, parseRuleIds, read, reporter, section, tableRows } from "./lib.mjs";
 
 const feature = featureArg("node .claude/scripts/check-tasks.mjs <feature> [--final]");
 const final = process.argv.includes("--final");
@@ -16,6 +16,7 @@ if (!doc) {
 const acDoc = read(`specs/${feature}/acceptance-criteria.md`);
 if (!acDoc) r.fail(`specs/${feature}/acceptance-criteria.md is missing, so coverage can't be checked`);
 const acs = parseACs(acDoc ?? "");
+if (acDoc && !acs.length) r.fail(`no acceptance criteria found in specs/${feature}/acceptance-criteria.md: each needs a heading like "### AC-1 · <title>"`);
 const live = acs.filter((a) => !a.withdrawn);
 
 // 1. Plan table and task blocks match.
@@ -38,6 +39,7 @@ for (const b of blocks) {
   const boxes = (b.body.match(/^- \[( |x)\] done\s*$/gm) ?? []).length;
   if (missing.length) r.fail(`${b.id}: missing ${missing.join(", ")}`);
   if (boxes !== 1) r.fail(`${b.id}: needs exactly one "- [ ] done" checkbox (found ${boxes})`);
+  if (/^- \[x\] done/m.test(b.body) && !process.argv.includes("--allow-done")) r.fail(`${b.id}: is ticked, but only /build-feature ticks a task (after its tests pass)`);
   // 3. Readable by a person: layers and visible effects, no paths or code names (the build step finds the files).
   const codey = b.body.match(/`[^`]+`|\b(?:app|lib|components|db|e2e|specs|steering)\/[\w./[\]-]+|\b[\w-]+\.(?:tsx?|mjs|sql)\b/g);
   if (codey) r.fail(`${b.id}: file paths or code names in the task block (${[...new Set(codey)].slice(0, 3).join(", ")}). Name the layer and the visible effect instead`);
@@ -68,6 +70,8 @@ const lineRefs = doc.match(LINE_REF) ?? [];
 r.check(!lineRefs.length, "no line-number references", `line references: ${lineRefs.join(", ")}`);
 const vague = findVague(doc);
 r.check(!vague.length, "no vague words", `vague words: ${vague.join(", ")}. Say what exactly`);
-if (final) r.check(/^> Reader test:/m.test(doc), "reader-test line on top", `no "> Reader test:" line under the title: run the doc-reader pass and record it`);
+const placeholders = doc.replace(READER_TEST, "").match(PLACEHOLDER) ?? [];
+r.check(!placeholders.length, "no template placeholders left", `template placeholders still in the doc: ${[...new Set(placeholders)].slice(0, 3).join(", ")}`);
+if (final) r.check(READER_TEST.test(doc), "reader-test line on top", `no "> Reader test: <n>/<n> …" line with real numbers under the title: run the doc-reader pass and record it`);
 
 r.done();

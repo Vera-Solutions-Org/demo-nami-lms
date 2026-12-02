@@ -19,19 +19,20 @@ Goal: `specs/$0/tasks.md`: an ordered list of small tasks, each one behaviour a 
 
 !`node .claude/scripts/print.mjs steering/conventions.md steering/coding-rules.md`
 
-If `state.md` doesn't show the tech design as approved, stop: run `/tech-design $0` first, or ask the person to approve it.
+If `state.md`'s Phase isn't "Tech design approved" (or "Tasks drafted", when revising), stop: run `/tech-design $0` first, or ask the person to approve it.
 
 ## 2. Steps
 1. **Write** `specs/$0/tasks.md` from `${CLAUDE_SKILL_DIR}/template.md`, with `${CLAUDE_SKILL_DIR}/references/example-tasks.md` as the one worked example (a different feature: take the shape only).
    - **Order** so the app works after every task: storage → rules → server → screens, or a thin slice through all layers for one behaviour at a time when that reads better.
    - **Every task** has What changes (one line per layer), Works when (something a person can watch happen), Reviewer checks (the one thing to judge by hand, citing `Rn`), and a checkbox.
+   - **Every task must be provable by a test at its end** (test first, see `.claude/rules/tests.md`): a rule by a unit test, storing or refusing by a data test, a screen by a browser test. A task whose behaviour can only be seen through a screen that a later task builds is in the wrong order, or should be one vertical slice.
    - **Flag** a task that changes the database or decides who sees what with `**Needs a person:**` and why (a migration someone runs, a rule worth a second look).
    - **Group** tasks into PRs of about 400 changed lines or fewer; say why in the 3–4 lines under the plan table.
 2. **Check** with `node .claude/scripts/check-tasks.mjs $0`. Fix and rerun until ✓. If it warns about more than ~10 tasks, ask the person whether to split the feature; never merge tasks to fit.
 3. **Reader test.** Start `doc-reader` on `specs/$0/tasks.md` (and `specs/$0/acceptance-criteria.md`) with these core questions: In what order do we build, and why? Pick any task: what changes, and how do we know it works? What must the reviewer judge by hand? Is any task too big to say in one sentence? Fix, move or reject each unclear spot (max 2 rounds) and add the `> Reader test: …` line under the title.
 4. **Final check:** `node .claude/scripts/check-tasks.mjs $0 --final` → ✓.
-5. **Update `state.md`:** Phase "Tasks drafted", Progress "0 of <n>", Next "approve, then /build-feature $0".
-6. **Stop for the person.** Show the plan table, the PR grouping and the reader-test line. On approval, record it in `state.md` (who, date) and set Next to `/build-feature $0`.
+5. **Update `state.md`:** Phase "Tasks drafted", Progress "0 of [n]", Next "approve, then /build-feature $0".
+6. **Stop for the person.** Show the plan table, the PR grouping and the reader-test line. On approval, set `state.md` to Phase "Tasks approved" with who approved and the date, and Next to `/build-feature $0`.
 
 ## Gotchas
 - A task that "adds the table, the rules and the screen" is three tasks. If Works when needs "and", split it.

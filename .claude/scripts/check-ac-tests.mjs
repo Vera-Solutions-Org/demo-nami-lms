@@ -4,8 +4,12 @@
 import { featureArg, listFiles, parseACs, read, reporter, tableRows } from "./lib.mjs";
 
 const feature = featureArg("node .claude/scripts/check-ac-tests.mjs <feature> [--only AC-1,AC-3]");
-const onlyArg = process.argv[process.argv.indexOf("--only") + 1];
-const only = process.argv.includes("--only") && onlyArg ? new Set(onlyArg.split(",").map((s) => s.trim())) : null;
+const onlyArg = process.argv.includes("--only") ? (process.argv[process.argv.indexOf("--only") + 1] ?? "") : null;
+const only = onlyArg === null ? null : new Set(onlyArg.split(",").map((s) => s.trim()).filter((s) => /^AC-\d+$/.test(s)));
+if (only && only.size === 0) {
+  console.log(`check-ac-tests · ${feature}\n  ! --only was given no AC IDs (a task that covers no AC): nothing to check\n✓ all checks pass (1 warning(s))`);
+  process.exit(0);
+}
 const r = reporter(`check-ac-tests · ${feature}${only ? ` · only ${[...only].join(", ")}` : ""}`);
 
 const acs = parseACs(read(`specs/${feature}/acceptance-criteria.md`) ?? "").filter((a) => !a.withdrawn && (!only || only.has(a.id)));

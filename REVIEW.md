@@ -45,6 +45,6 @@
 
 - Problems in code this diff didn't change, even if they're real. They go to a separate ticket.
 - Formatting and style: ESLint and the formatter own them.
-- Anything `npm test`, `npx tsc --noEmit`, `npm run lint` or the browser tests already catch.
+- Anything `npm test`, `npm run typecheck`, `npm run lint` or the browser tests already catch.
 - Performance guesses without evidence in the diff.
 - Alternatives that are a matter of taste, and "consider adding" suggestions not tied to a rule.

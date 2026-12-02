@@ -35,7 +35,7 @@ If the one-pager or the acceptance criteria printed as MISSING, stop and tell th
 5. **Final check:** `node .claude/scripts/check-tech-design.mjs $0 --final` → ✓.
 6. **Write `specs/$0/state.md`** in the format in `steering/conventions.md`: Phase "Tech design drafted", Next "answer the questions, then approve".
 7. **Stop for the person.** Show: In short, the Questions for you table, the top risks, and the reader-test line. Ask them to answer each question and approve or change the design.
-8. **On their answers:** update the doc (add `## Changed since v<n>`, bump the version in the status line), rerun the check with `--final`, and record the approval in `state.md` (who, date). Then suggest `/plan-tasks $0`.
+8. **On their answers:** update the doc (add `## Changed since v<n>`, bump the version in the status line), rerun the check with `--final`, and set `state.md` to Phase "Tech design approved" with who approved and the date. Then suggest `/plan-tasks $0`.
 
 ## Gotchas
 - A design written before both subagent reports arrive misses half the picture. Wait for both.

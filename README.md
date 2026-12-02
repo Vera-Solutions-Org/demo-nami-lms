@@ -40,3 +40,9 @@ npm run test:e2e          # browser tests: starts its own in-memory Postgres + a
 | `db/migrations/` | Schema, plain SQL, applied in name order |
 | `db/seed/` | Fictional seed data |
 | `e2e/` | Playwright browser tests and the test server |
+| `CLAUDE.md`, `steering/`, `REVIEW.md` | What Claude needs that the code can't say; `steering/README.md` is the index |
+| `.claude/` | The Build path: skills (`/tech-design`, `/plan-tasks`, `/build-feature`, `/review-code`, `/view-doc`), subagents, hooks, settings, check scripts |
+| `specs/<feature>/` | One folder per feature: one-pager, acceptance criteria, then what the skills write |
+| `evals/code-reviewer/` | Does the reviewer still catch planted bugs? `npm run eval:reviewer` (costs tokens) |
+
+Harness checks: `npm run check:harness` (steering index, headers, rule IDs, no line numbers) and `npm run test:hooks` (piped-JSON cases for every hook). Needs Claude Code v2.1.332 or later.
