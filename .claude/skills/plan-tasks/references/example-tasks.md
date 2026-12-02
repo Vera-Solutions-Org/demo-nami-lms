@@ -1,6 +1,6 @@
 # Tasks: Course feedback
 > 4 tasks · 2 PRs · Reader: tech lead, approve order and scope
-> Reader test: 4/4 core and 3/3 own questions answered from the doc · 1 unclear spot: 1 fixed
+> Reader test: 4/4 core and 3/3 own questions answered from the doc · 1 blocking spot: 1 fixed · 2 minor: 2 fixed
 
 <!-- A worked example of the format for a made-up feature. Take its shape, not its content. -->
 

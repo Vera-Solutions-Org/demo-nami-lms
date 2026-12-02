@@ -1,6 +1,6 @@
 # Tech design: Course feedback
 > Status: approved v2 · Reader: tech lead, reading once to approve
-> Reader test: 5/5 core and 6/7 own questions answered from the doc · 3 unclear spots: 2 fixed, 1 moved to Questions, 0 rejected
+> Reader test: 5/5 core and 6/7 own questions answered from the doc · 3 blocking spots: 2 fixed, 1 moved to Questions, 0 rejected · 4 minor: 3 fixed
 
 <!-- A worked example of the format for a made-up feature. Take its shape, not its content.
      Note the pattern: every gap that changes behaviour, data or a calculation became a question with a recommendation;
