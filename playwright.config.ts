@@ -1,17 +1,29 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Browser tests written in QA live next to their feature's specs:
-//   sdd/spec/<feature>/playwright/*.spec.ts
-// They run against BASE_URL (the deployed reference build in the workshop), or a local dev server.
+// Browser tests. `npm run test:e2e` starts an in-memory Postgres + `next dev` (e2e/test-server.mjs),
+// so nothing touches the Railway database. Tests share one database, so they run one at a time.
+// Set BASE_URL to run against an already-running app instead (e.g. the Railway deploy).
+const baseURL = process.env.BASE_URL ?? "http://localhost:3100";
+
 export default defineConfig({
-  testDir: "sdd/spec",
-  testMatch: "**/playwright/**/*.spec.ts",
-  timeout: 30_000,
+  testDir: "e2e",
+  timeout: 60_000,
+  workers: 1,
+  fullyParallel: false,
   reporter: [["list"]],
   use: {
-    baseURL: process.env.BASE_URL ?? "http://localhost:3000",
+    baseURL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
+  webServer: process.env.BASE_URL
+    ? undefined
+    : {
+        command: "node e2e/test-server.mjs",
+        url: baseURL,
+        timeout: 180_000,
+        reuseExistingServer: false,
+        stdout: "pipe",
+      },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 });

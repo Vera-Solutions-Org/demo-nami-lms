@@ -1,0 +1,190 @@
+import { expect, test } from "@playwright/test";
+import { continueAs, switchPersona } from "./helpers";
+
+// One shared, freshly seeded database (e2e/test-server.mjs). Tests run in order, one at a time.
+
+test.describe("personas", () => {
+  test("landing shows both personas and each lands on its own home", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Choose a demo persona" })).toBeVisible();
+
+    await continueAs(page, "learner");
+    await expect(page.getByRole("heading", { name: "Your courses" })).toBeVisible();
+
+    await switchPersona(page);
+    await continueAs(page, "admin");
+    await expect(page.getByRole("heading", { name: "Courses", exact: true })).toBeVisible();
+  });
+
+  test("a learner can't open admin pages", async ({ page }) => {
+    await continueAs(page, "learner");
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("heading", { name: "Choose a demo persona" })).toBeVisible();
+  });
+});
+
+test.describe("learner", () => {
+  test("sees only Live courses; a Draft course is not found, even by URL", async ({ page }) => {
+    await continueAs(page, "learner");
+    const cards = page.getByTestId("course-card");
+    await expect(cards).toHaveCount(3);
+    await expect(page.getByText("Welcome to Launchpad Works")).toBeVisible();
+    await expect(page.getByText("Running an Inclusive Event")).toHaveCount(0);
+
+    await page.goto("/learn/courses/running-an-inclusive-event");
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  });
+
+  test("reads one page at a time and completes the course on the last page", async ({ page }) => {
+    await continueAs(page, "learner");
+    await page.getByRole("link", { name: /Volunteer Safety Essentials/ }).click();
+
+    const counter = page.getByTestId("page-counter");
+    await expect(counter).toHaveText("Page 1 of 5");
+    await expect(page.getByRole("button", { name: "Previous" })).toBeDisabled();
+    await expect(page.getByRole("heading", { name: "Why safety comes first" })).toBeVisible();
+
+    for (let n = 2; n <= 5; n++) {
+      await expect(page.getByRole("button", { name: "Complete course" })).toHaveCount(0);
+      await page.getByRole("button", { name: "Next", exact: true }).click();
+      await expect(counter).toHaveText(`Page ${n} of 5`);
+    }
+    await expect(page.getByRole("heading", { name: "Reporting an incident" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next", exact: true })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Previous" }).click();
+    await expect(counter).toHaveText("Page 4 of 5");
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+
+    await page.getByRole("button", { name: "Complete course" }).click();
+    await expect(page).toHaveURL(/\/learn\/courses\/volunteer-safety-essentials\/done$/);
+    await expect(page.getByText("Course complete", { exact: true })).toBeVisible();
+
+    await page.getByRole("link", { name: "Back to my courses" }).click();
+    const card = page.getByTestId("course-card").filter({ hasText: "Volunteer Safety Essentials" });
+    await expect(card.getByText(/Completed/)).toBeVisible();
+  });
+
+  test("progress isn't saved: leaving or refreshing starts again at page 1", async ({ page }) => {
+    await continueAs(page, "learner");
+    await page.getByRole("link", { name: /Protecting Personal Information/ }).click();
+    const counter = page.getByTestId("page-counter");
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(counter).toHaveText("Page 3 of 4");
+
+    await page.reload();
+    await expect(counter).toHaveText("Page 1 of 4");
+
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await page.getByRole("link", { name: "All courses" }).click();
+    await page.getByRole("link", { name: /Protecting Personal Information/ }).click();
+    await expect(counter).toHaveText("Page 1 of 4");
+  });
+
+  test("a completed course shows its completion date instead of the Complete button", async ({ page }) => {
+    await continueAs(page, "learner");
+    await page.getByRole("link", { name: /Welcome to Launchpad Works/ }).click();
+    for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(page.getByText(/You completed this course on/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Complete course" })).toHaveCount(0);
+  });
+});
+
+test.describe("admin", () => {
+  test("creates a course with rich-text pages, sets it Live, and the learner sees it", async ({ page }) => {
+    await continueAs(page, "admin");
+    await page.getByRole("link", { name: "New course" }).click();
+    await page.getByLabel("Title").fill("Food Bank Shift Basics");
+    await page.getByLabel("Summary").fill("Everything you need for your first food bank shift.");
+    await page.getByRole("button", { name: "Create course" }).click();
+    await expect(page.getByRole("heading", { name: "Food Bank Shift Basics" })).toBeVisible();
+    await expect(page.getByText("No pages yet")).toBeVisible();
+
+    // Page 1: bold text and a bulleted list
+    await page.getByRole("link", { name: "Add a page" }).click();
+    await page.getByLabel("Page header").fill("Before you arrive");
+    const editor = page.getByTestId("rich-text-editor");
+    await editor.click();
+    await page.getByRole("button", { name: "Bold" }).click();
+    await page.keyboard.type("Wear closed shoes.");
+    await page.getByRole("button", { name: "Bold" }).click();
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "Bulleted list" }).click();
+    await page.keyboard.type("Bring water");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Sign in at the desk");
+    await page.getByRole("button", { name: "Add page" }).click();
+    await expect(page.getByTestId("page-list").getByText("Before you arrive")).toBeVisible();
+
+    // Page 2
+    await page.getByRole("link", { name: "Add page" }).click();
+    await page.getByLabel("Page header").fill("During your shift");
+    await page.getByTestId("rich-text-editor").click();
+    await page.keyboard.type("Ask your shift lead if anything is unclear.");
+    await page.getByRole("button", { name: "Add page" }).click();
+    await expect(page.getByTestId("page-list").getByRole("listitem")).toHaveCount(2);
+
+    // Go Live
+    await page.getByRole("switch", { name: "Live" }).click();
+    await expect(page.getByText("The course is Live. Learners can see it now.")).toBeVisible();
+
+    // The learner sees it, with the formatting
+    await switchPersona(page);
+    await continueAs(page, "learner");
+    await page.getByRole("link", { name: /Food Bank Shift Basics/ }).click();
+    await expect(page.getByTestId("page-counter")).toHaveText("Page 1 of 2");
+    await expect(page.locator("article strong", { hasText: "Wear closed shoes." })).toBeVisible();
+    await expect(page.locator("article li", { hasText: "Sign in at the desk" })).toBeVisible();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "During your shift" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Complete course" })).toBeVisible();
+  });
+
+  test("can't set a course with no pages Live", async ({ page }) => {
+    await continueAs(page, "admin");
+    await page.getByTestId("admin-course-row").filter({ hasText: "Grant Reporting Basics" }).click();
+    await page.getByRole("switch", { name: "Live" }).click();
+    await expect(page.getByText("Add at least one page before setting the course Live.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("switch", { name: "Live" })).not.toBeChecked();
+  });
+
+  test("reorders pages, and learners read them in the new order", async ({ page }) => {
+    await continueAs(page, "admin");
+    await page.getByTestId("admin-course-row").filter({ hasText: "Running an Inclusive Event" }).click();
+    const rows = page.getByTestId("page-list").getByRole("listitem");
+    await expect(rows.nth(2)).toContainText("On the day");
+
+    await page.getByRole("button", { name: 'Move "On the day" up' }).click();
+    await expect(rows.nth(1)).toContainText("On the day");
+    await expect(rows.nth(2)).toContainText("Timing and food");
+
+    await page.getByRole("switch", { name: "Live" }).click();
+    await expect(page.getByText("The course is Live. Learners can see it now.")).toBeVisible();
+
+    await switchPersona(page);
+    await continueAs(page, "learner");
+    await page.getByRole("link", { name: /Running an Inclusive Event/ }).click();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "On the day" })).toBeVisible();
+  });
+
+  test("edits and deletes a page; the rest are renumbered", async ({ page }) => {
+    await continueAs(page, "admin");
+    await page.getByTestId("admin-course-row").filter({ hasText: "Food Bank Shift Basics" }).click();
+    await page.getByRole("link", { name: 'Edit "During your shift"' }).click();
+    await page.getByLabel("Page header").fill("On shift");
+    await page.getByRole("button", { name: "Save page" }).click();
+    await expect(page.getByText("Page saved.")).toBeVisible();
+
+    await page.getByRole("link", { name: "Food Bank Shift Basics" }).click();
+    await page.getByRole("button", { name: 'Delete "Before you arrive"' }).click();
+    await page.getByRole("button", { name: "Delete page" }).click();
+    const rows = page.getByTestId("page-list").getByRole("listitem");
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText("1");
+    await expect(rows.first()).toContainText("On shift");
+  });
+});

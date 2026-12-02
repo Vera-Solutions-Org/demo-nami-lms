@@ -8,9 +8,11 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 export const MIGRATIONS_DIR = path.join(ROOT, "db", "migrations");
 
 export function connect() {
-  const url = process.env.DATABASE_URL;
+  // Under `railway run -s <database>`, Railway injects the database's variables. Its DATABASE_URL is
+  // the private address (only reachable inside Railway), so from a laptop use the public one.
+  const url = process.env.DATABASE_PUBLIC_URL || process.env.DATABASE_URL;
   if (!url) {
-    console.error("DATABASE_URL is not set. Copy .env.example to .env and fill it in.");
+    console.error("DATABASE_URL is not set. Copy .env.example to .env and fill it in, or run `npm run db:local`.");
     process.exit(1);
   }
   return postgres(url, { max: 1, onnotice: () => {} });
@@ -33,23 +35,5 @@ export async function applyMigrations(sql) {
     });
     run.push(file);
   }
-  await grantAnalyticsReader(sql);
   return run;
-}
-
-export const ANALYTICS_ROLE = "analytics_reader";
-
-/**
- * Re-applies the read-only role's grants (a reset drops the schema, and its grants with it).
- * Does nothing if the role hasn't been created yet (npm run db:analytics-reader).
- */
-export async function grantAnalyticsReader(sql) {
-  const [role] = await sql`select 1 from pg_roles where rolname = ${ANALYTICS_ROLE}`;
-  if (!role) return false;
-  await sql.unsafe(`
-    grant usage on schema analytics to ${ANALYTICS_ROLE};
-    grant select on all tables in schema analytics to ${ANALYTICS_ROLE};
-    alter default privileges in schema analytics grant select on tables to ${ANALYTICS_ROLE};
-  `);
-  return true;
 }

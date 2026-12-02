@@ -1,13 +1,15 @@
 import { Badge } from "@/components/ui/badge";
-import { STATUS_LABEL, type CourseStatus } from "@/lib/domain/course-status";
+import type { CourseStatus } from "@/lib/domain/course";
+import { cn } from "@/lib/utils";
 
-const VARIANT: Record<CourseStatus, "default" | "secondary" | "outline"> = {
-  not_started: "outline",
-  in_progress: "secondary",
-  awaiting_live_session: "secondary",
-  completed: "default",
-};
-
-export function StatusBadge({ status }: { status: CourseStatus }) {
-  return <Badge variant={VARIANT[status]}>{STATUS_LABEL[status]}</Badge>;
+export function StatusBadge({ status, className }: { status: CourseStatus; className?: string }) {
+  return status === "live" ? (
+    <Badge className={cn("bg-success/12 text-success gap-1.5", className)}>
+      <span className="size-1.5 rounded-full bg-success" /> Live
+    </Badge>
+  ) : (
+    <Badge variant="outline" className={cn("text-muted-foreground gap-1.5", className)}>
+      <span className="size-1.5 rounded-full bg-muted-foreground/60" /> Draft
+    </Badge>
+  );
 }

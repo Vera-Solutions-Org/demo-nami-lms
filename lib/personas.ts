@@ -1,22 +1,41 @@
-// Stepladder has no login. Each area of the app acts as one fixed demo persona.
-export const PERSONA_EMAIL = {
-  learner: "maya.thompson@example.org",
-  facilitator: "dev.patel@example.org",
-  coordinator: "priya.raman@example.org",
-} as const;
+// The two built-in demo personas. There's no sign-up or password: "logging in" means picking one.
+// Safe to import from client components (no server code here).
 
-export const PERSONAS = [
-  { href: "/learner", name: "Maya", role: "Learner", blurb: "Taking Interview Ready to get an employer referral." },
-  { href: "/facilitator", name: "Dev", role: "Volunteer facilitator", blurb: "Runs evening mock-interview workshops." },
-  { href: "/coordinator", name: "Priya", role: "Program coordinator", blurb: "Records completions and reports to funders." },
-] as const;
+export type PersonaKey = "admin" | "learner";
 
-export const TIME_ZONE = "America/New_York";
+export type Persona = {
+  key: PersonaKey;
+  email: string;
+  name: string;
+  initials: string;
+  role: string;
+  home: string;
+  blurb: string;
+};
 
-export function formatDateTime(d: Date): string {
-  return d.toLocaleString("en-US", { timeZone: TIME_ZONE, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-}
+export const PERSONAS: Record<PersonaKey, Persona> = {
+  admin: {
+    key: "admin",
+    email: "sam.ortiz@launchpadworks.example",
+    name: "Sam Ortiz",
+    initials: "SO",
+    role: "System Admin",
+    home: "/admin",
+    blurb: "Creates courses, writes their pages and decides when they go Live.",
+  },
+  learner: {
+    key: "learner",
+    email: "maya.thompson@launchpadworks.example",
+    name: "Maya Thompson",
+    initials: "MT",
+    role: "Learner",
+    home: "/learn",
+    blurb: "A new volunteer working through her onboarding courses.",
+  },
+};
 
-export function formatDate(d: Date): string {
-  return d.toLocaleDateString("en-US", { timeZone: TIME_ZONE, month: "short", day: "numeric", year: "numeric" });
+export const PERSONA_COOKIE = "rl_persona";
+
+export function parsePersonaKey(value: unknown): PersonaKey | null {
+  return value === "admin" || value === "learner" ? value : null;
 }

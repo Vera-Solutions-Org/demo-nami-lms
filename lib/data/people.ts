@@ -1,8 +1,12 @@
 import "server-only";
+import { connection } from "next/server";
 import { sql } from "@/lib/db";
 
-/** Looks up a persona's id inside a Server Action (no connection() needed there). */
-export async function personId(email: string, role: "learner" | "facilitator" | "coordinator") {
-  const [row] = await sql<{ id: number }[]>`select id from people where email = ${email} and role = ${role}`;
-  return row?.id ?? null;
+export type Person = { id: number; fullName: string; email: string; role: "admin" | "learner" };
+
+export async function getPersonByEmail(email: string): Promise<Person | null> {
+  await connection();
+  const [row] = await sql<Person[]>`
+    select id, full_name as "fullName", email, role from people where email = ${email}`;
+  return row ?? null;
 }

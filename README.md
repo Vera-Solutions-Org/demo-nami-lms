@@ -1,8 +1,13 @@
 # demo-nami-lms: Stepladder
 
-Demo repo for NAMI's on-site AIDLC training (3 Dec 2026). **Demo only:** Launchpad Works, Stepladder and every person in the data are fictional. No real or NAMI data.
+Demo repo for NAMI's on-site AIDLC training (3 Dec 2026). **Demo only:** Launchpad Works (a job-readiness nonprofit) and every person and course in the data are fictional. No real or NAMI data.
 
-Stepladder is a small LMS. Learners take online modules and a live workshop; facilitators run workshops; a coordinator records completions. In the workshop, we take one feature from Discovery to QA with Claude Code.
+Stepladder is Launchpad Works' small LMS for its volunteers, with two built-in personas (no sign-up, no passwords):
+
+- **System Admin (Sam Ortiz):** creates courses, writes their pages (header + rich text), reorders them, and sets each course to Draft or Live.
+- **Learner (Maya Thompson):** sees Live courses only, reads one page at a time, and clicks **Complete** on the last page. Progress isn't saved: leaving or refreshing starts again at page 1.
+
+In the workshop we build the **Exam feature** on top of it.
 
 ## Run it
 
@@ -11,11 +16,13 @@ Needs Node 22.12+ and a Postgres database (we use Railway).
 ```bash
 npm install
 cp .env.example .env      # then set DATABASE_URL to your own Postgres
-npm run db:reset          # DESTRUCTIVE: creates tables and fake seed data
+npm run db:reset          # DESTRUCTIVE: creates tables and the fictional seed data
 npm run dev               # http://localhost:3000
-npm test                  # unit tests (lib/), no database needed
-npm run db:analytics-reader   # read-only role for the analytics MCP server; writes its URL to .env
+npm test                  # unit tests (lib/domain), no database needed
+npm run test:e2e          # browser tests: starts its own in-memory Postgres + app on :3100
 ```
+
+`npm run test:e2e` also saves screenshots of every screen (desktop and phone) to `test-results/screens/`.
 
 Deploys go through the Railway CLI only: `railway up -s web --ci -m "<what changed>"`.
 
@@ -23,16 +30,12 @@ Deploys go through the Railway CLI only: `railway up -s web --ci -m "<what chang
 
 | Path | What |
 |---|---|
-| `app/` | Pages and Server Actions (Next.js App Router) |
+| `app/` | Pages and Server Actions (Next.js App Router). `admin/` and `learn/` per persona |
+| `components/app/`, `components/admin/` | App components (reader, finish step, editor, page list, …) |
+| `components/ui/` | shadcn/ui components |
 | `lib/domain/` | Pure business rules + unit tests |
 | `lib/data/` | All database access (SQL) |
-| `components/ui/` | shadcn/ui components |
+| `lib/personas.ts`, `lib/session.ts` | The two demo personas, and the cookie that says which one you are |
 | `db/migrations/` | Schema, plain SQL, applied in name order |
 | `db/seed/` | Fictional seed data |
-| `sdd/steering/` | Stable context for Claude: product, design, architecture, testing |
-| `sdd/spec/` | One folder per feature, filled phase by phase |
-| `CLAUDE.md`, `state.md` | Entry point and current state for Claude |
-| `.claude/skills/` | Phase skills: discover, design-screens, plan-build, build-feature |
-| `.claude/agents/` | Subagents with least-privilege tool lists |
-| `.claude/settings.json`, `.claude/hooks/` | Deny/ask rules, Stop hook (tests), secrets guard |
-| `mcp/analytics/`, `.mcp.json` | Read-only analytics MCP server |
+| `e2e/` | Playwright browser tests and the test server |
