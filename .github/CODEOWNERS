@@ -1,0 +1,7 @@
+# Who must approve changes to the harness and steering ("protect the judge": a change can't edit the check that
+# judges it without a lead's review). Replace @eng-leads with a real GitHub team or user before relying on it.
+/.claude/   @eng-leads
+/CLAUDE.md  @eng-leads
+/REVIEW.md  @eng-leads
+/steering/  @eng-leads
+/evals/     @eng-leads
