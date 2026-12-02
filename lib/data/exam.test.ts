@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { sql } from "@/lib/db";
 import type { ExamInput, QuestionInput } from "@/lib/domain/exam";
 import { addPage, createCourse, deleteExam, getCourseForAdmin, getExamForAdmin, saveExam, setCourseStatus } from "./courses";
-import { completeCourse, getLiveCourse } from "./learning";
+import { completeCourse, getLiveCourse, submitExam } from "./learning";
 
 // Data tests for a course's exam, against a fresh, empty database: each test makes its own people
 // and courses (T4). Helpers copied from learning.test.ts.
@@ -215,5 +215,131 @@ describe("completeCourse on a course with an exam", () => {
     const [{ count }] = await sql<{ count: number }[]>`
       select count(*)::int as count from course_completions where course_id = ${id} and learner_id = ${learner}`;
     expect(count).toBe(0);
+  });
+});
+
+/** A three-question exam; the right answers are the first, second and third. */
+const threeQuestions: ExamInput = {
+  questions: [
+    question("Who signs off a volunteer's first shift?", ["The shift lead", "Anyone", "Nobody", "The volunteer"], 0),
+    question("Where is the first-aid kit?", ["Car park", "Front desk", "Kitchen", "Store room"], 1),
+    question("When do shifts start?", ["7am", "8am", "9am", "10am"], 2),
+  ],
+};
+
+/** A Live course with one page and the given exam; returns its id, slug and the stored exam (with ids). */
+async function liveCourseWithExam(title: string, exam: ExamInput = threeQuestions) {
+  const id = await draftCourse(title);
+  await addPage(id, { header: "Only page", bodyHtml: "<p>Hello</p>" });
+  expect(await saveExam(id, exam)).toEqual({ ok: true });
+  expect((await setCourseStatus(id, "live")).ok).toBe(true);
+  const [{ slug }] = await sql<{ slug: string }[]>`select slug from courses where id = ${id}`;
+  return { id, slug, stored: await getExamForAdmin(id) };
+}
+
+/** The learner's answers: for each question, the answer at `picks[i]` (0-based). */
+function pick(stored: Awaited<ReturnType<typeof getExamForAdmin>>, picks: number[]) {
+  return stored.map((q, i) => ({ questionId: q.id, optionId: q.options[picks[i]].id }));
+}
+
+async function completions(courseId: number, learnerId: number) {
+  return sql<{ correctCount: number | null; questionCount: number | null }[]>`
+    select correct_count as "correctCount", question_count as "questionCount"
+    from course_completions where course_id = ${courseId} and learner_id = ${learnerId}`;
+}
+
+describe("submitExam", () => {
+  it("AC-6 · submitting 2 right out of 3 records a completion with that score", async () => {
+    const { id, slug, stored } = await liveCourseWithExam("Exam submitted");
+    const learner = await person("learner");
+
+    expect(await submitExam(slug, learner, pick(stored, [0, 1, 0]))).toEqual({
+      ok: true,
+      correctCount: 2,
+      questionCount: 3,
+    });
+
+    expect(await completions(id, learner)).toEqual([{ correctCount: 2, questionCount: 3 }]);
+  });
+
+  it("AC-7 · the learner's read of the course returns the score after submitting", async () => {
+    const { slug, stored } = await liveCourseWithExam("Exam score read back");
+    const learner = await person("learner");
+    await submitExam(slug, learner, pick(stored, [0, 1, 0]));
+
+    const course = await getLiveCourse(slug, learner);
+    expect(course?.completedAt).toBeInstanceOf(Date);
+    expect(course?.correctCount).toBe(2);
+    expect(course?.questionCount).toBe(3);
+  });
+
+  it("AC-8 · a second submit with different answers returns the first score, and there's still one completion", async () => {
+    const { id, slug, stored } = await liveCourseWithExam("Exam no retakes");
+    const learner = await person("learner");
+    await submitExam(slug, learner, pick(stored, [3, 3, 3]));
+
+    expect(await submitExam(slug, learner, pick(stored, [0, 1, 2]))).toEqual({
+      ok: true,
+      correctCount: 0,
+      questionCount: 3,
+    });
+
+    expect(await completions(id, learner)).toEqual([{ correctCount: 0, questionCount: 3 }]);
+  });
+
+  it("AC-6 · refuses answers that leave a question unanswered, and records nothing", async () => {
+    const { id, slug, stored } = await liveCourseWithExam("Exam half answered");
+    const learner = await person("learner");
+
+    expect(await submitExam(slug, learner, pick(stored, [0, 1, 0]).slice(0, 2))).toEqual({
+      ok: false,
+      reason: "Answer every question before submitting.",
+    });
+
+    expect(await completions(id, learner)).toEqual([]);
+  });
+
+  it("refuses answers sent after the admin re-saved the exam, and records nothing", async () => {
+    const { id, slug, stored } = await liveCourseWithExam("Exam changed underneath");
+    const learner = await person("learner");
+    const oldAnswers = pick(stored, [0, 1, 2]);
+    expect(await saveExam(id, threeQuestions)).toEqual({ ok: true });
+
+    expect(await submitExam(slug, learner, oldAnswers)).toEqual({
+      ok: false,
+      reason: "This exam has changed. Reload to see the new version.",
+    });
+
+    expect(await completions(id, learner)).toEqual([]);
+  });
+
+  it("refuses a Draft course as not found, and records nothing", async () => {
+    const id = await draftCourse("Exam on a Draft course");
+    await saveExam(id, threeQuestions);
+    const [{ slug }] = await sql<{ slug: string }[]>`select slug from courses where id = ${id}`;
+    const learner = await person("learner");
+
+    expect(await submitExam(slug, learner, pick(await getExamForAdmin(id), [0, 1, 2]))).toBeNull();
+
+    expect(await completions(id, learner)).toEqual([]);
+  });
+
+  it("AC-8 · a learner who completed before the course had an exam gets no score, and nothing is stored", async () => {
+    // Only a course Live from before exams (Q1 A) can hold such a completion, so the setup builds it directly.
+    const id = await draftCourse("Exam added after completion");
+    await addPage(id, { header: "Only page", bodyHtml: "<p>Hello</p>" });
+    await sql`update courses set status = 'live' where id = ${id}`;
+    const [{ slug }] = await sql<{ slug: string }[]>`select slug from courses where id = ${id}`;
+    const learner = await person("learner");
+    await sql`insert into course_completions (course_id, learner_id) values (${id}, ${learner})`;
+    expect(await saveExam(id, threeQuestions)).toEqual({ ok: true });
+
+    expect(await submitExam(slug, learner, pick(await getExamForAdmin(id), [0, 1, 2]))).toEqual({
+      ok: true,
+      correctCount: null,
+      questionCount: null,
+    });
+
+    expect(await completions(id, learner)).toEqual([{ correctCount: null, questionCount: null }]);
   });
 });

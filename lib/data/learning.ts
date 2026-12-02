@@ -1,6 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { sql } from "@/lib/db";
+import { type Answer, EXAM_CHANGED, type ScoringQuestion, scoreExam } from "@/lib/domain/exam";
 
 // Learner-side reads and writes. Learners only ever see Live courses.
 // Progress through the pages is never stored: only a completion, when the learner finishes.
@@ -74,6 +75,57 @@ export async function getLiveCourse(slug: string, learnerId: number): Promise<Le
     options: options.filter((o) => o.questionId === q.id).map((o) => ({ id: o.id, text: o.text })),
   }));
   return { ...course, pages, exam };
+}
+
+/** The learner's stored score; both null for a completion from before the course had an exam (Q2 A). */
+export type SubmitResult =
+  | { ok: true; correctCount: number | null; questionCount: number | null }
+  | { ok: false; reason: string };
+
+/**
+ * Scores a learner's answers to a Live course's exam and records the completion with the score, once (AC-6, AC-8).
+ * Returns null if the course isn't Live (or doesn't exist). A learner who has already completed gets their
+ * stored score back and nothing changes, even if the exam changed since (checked first). Answers that don't
+ * fit the exam are refused by `scoreExam` and nothing is recorded.
+ */
+export async function submitExam(slug: string, learnerId: number, answers: Answer[]): Promise<SubmitResult | null> {
+  return sql.begin(async (tx) => {
+    // Lock the course row, so the exam can't be re-saved or the course set to Draft until this is recorded (R2).
+    const [course] = await tx<{ id: number }[]>`select id from courses where slug = ${slug} and status = 'live' for update`;
+    if (!course) return null;
+
+    const storedScore = async () => {
+      const [done] = await tx<{ correctCount: number | null; questionCount: number | null }[]>`
+        select correct_count as "correctCount", question_count as "questionCount"
+        from course_completions where course_id = ${course.id} and learner_id = ${learnerId}`;
+      return done;
+    };
+    const earlier = await storedScore();
+    if (earlier) return { ok: true, ...earlier };
+
+    const rows = await tx<{ questionId: number; optionId: number; correct: boolean }[]>`
+      select q.id as "questionId", o.id as "optionId", o.is_correct as correct
+      from exam_questions q join exam_options o on o.question_id = q.id
+      where q.course_id = ${course.id}
+      order by q.position, o.position`;
+    // No questions left means the admin removed the exam: these answers belong to a version that's gone.
+    if (rows.length === 0) return { ok: false, reason: EXAM_CHANGED };
+    const questions: ScoringQuestion[] = [];
+    for (const row of rows) {
+      let question = questions.at(-1);
+      if (question?.id !== row.questionId) questions.push((question = { id: row.questionId, options: [] }));
+      question.options.push({ id: row.optionId, correct: row.correct });
+    }
+
+    const score = scoreExam(questions, answers);
+    if (!score.ok) return score;
+    // "Once" is the unique constraint; a racing second submit inserts nothing and reads the first score (R9).
+    await tx`
+      insert into course_completions (course_id, learner_id, correct_count, question_count)
+      values (${course.id}, ${learnerId}, ${score.correct}, ${score.total})
+      on conflict (course_id, learner_id) do nothing`;
+    return { ok: true, ...(await storedScore()) };
+  });
 }
 
 /**

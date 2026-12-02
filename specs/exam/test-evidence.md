@@ -26,3 +26,10 @@
 | T8 | AC-5 | AC-5 · a learner's read of a Live course carries its exam in order, with no correct answers and no score yet | `getLiveCourse` stub returned `exam: []`, expected the two questions' text in order | 2026-12-02 |
 | T8 | AC-5 | AC-5 · a Draft course with an exam is still not found for a learner | Passed first: a guard on today's Live filter (R7), kept so the exam read can't loosen it; the test above is the one that failed first | 2026-12-02 |
 | T7 | — | refuses an answer that isn't one of that question's own answers | `scoreExam` stub returned `{ ok: true }`, expected the "exam has changed" refusal | 2026-12-02 |
+| T9 | AC-6 | AC-6 · submitting 2 right out of 3 records a completion with that score | `submitExam` stub returned `{ ok: true, correctCount: null, questionCount: null }` and stored nothing, expected 2 of 3 | 2026-12-02 |
+| T9 | AC-7 | AC-7 · the learner's read of the course returns the score after submitting | stub recorded nothing: `completedAt` was null, expected a Date and 2 of 3 | 2026-12-02 |
+| T9 | AC-8 | AC-8 · a second submit with different answers returns the first score, and there's still one completion | stub returned `correctCount: null`, expected the first submit's 0 of 3 | 2026-12-02 |
+| T9 | AC-6 | AC-6 · refuses answers that leave a question unanswered, and records nothing | stub returned `{ ok: true }`, expected "Answer every question before submitting." | 2026-12-02 |
+| T9 | — | refuses answers sent after the admin re-saved the exam, and records nothing | stub returned `{ ok: true }`, expected the "exam has changed" refusal | 2026-12-02 |
+| T9 | — | refuses a Draft course as not found, and records nothing | stub returned `{ ok: true }`, expected `null` | 2026-12-02 |
+| T9 | AC-8 | AC-8 · a learner who completed before the course had an exam gets no score, and nothing is stored | Passed first: the stub's answer (no score, nothing stored) is this case's expected outcome (Q2 A); kept as a guard on the check order. The tests above failed first | 2026-12-02 |

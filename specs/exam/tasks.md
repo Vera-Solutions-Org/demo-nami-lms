@@ -102,7 +102,7 @@ Tasks are built in this order; each needs the ones before it. PR 1 is the exam's
 - A learner who completed before the course had an exam gets no score and nothing is stored (Q2 A). That state arises only on a course that was Live before exams existed (Q1 A), and the test helper can't set a course Live without an exam any more, so the test's setup builds it directly: a Live course and a completion inserted, then the exam saved.
 **Reviewer checks:** "once" is the database constraint with the conflict handled on purpose, not a check in code (R9); the already-completed check comes first, under the lock (R2); the server scores, the browser only sends ids (R5); Live only (R7).
 **Needs a person:** this decides who gets a completion and which score stands. Worth a second look at the order of the checks inside the transaction.
-- [ ] done
+- [x] done
 
 ### T10 · Learner takes the exam after the last page and sees their score
 **What changes**
