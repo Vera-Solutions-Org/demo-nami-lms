@@ -170,4 +170,11 @@ describe("scoreExam and scorePercent", () => {
       reason: "This exam has changed. Reload to see the new version.",
     });
   });
+
+  it("AC-7 · refuses an exam with no questions, so a percentage is never worked out of zero", () => {
+    expect(scoreExam([], [])).toEqual({
+      ok: false,
+      reason: "This exam has changed. Reload to see the new version.",
+    });
+  });
 });

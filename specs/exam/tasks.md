@@ -136,7 +136,7 @@ Tasks are built in this order; each needs the ones before it. PR 1 is the exam's
 - Backend: the submit relies on that rule and drops its own "no questions" check.
 **Works when:** a new unit test shows that scoring an exam with no questions is refused with that reason, and the existing data test for a Live course whose exam is gone still passes (AC-7 · The learner sees their score).
 **Reviewer checks:** the decision is in the domain rule only (R3); the data layer just calls it.
-- [ ] done
+- [x] done
 
 ---
 ## Notes

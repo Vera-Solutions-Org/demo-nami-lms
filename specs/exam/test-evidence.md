@@ -36,3 +36,4 @@
 | T10 | AC-5 | AC-5 · takes the exam after the last page and sees their score | the last page of a course with an exam still showed "Complete course" (`toHaveCount(0)` found 1), expected Next to lead to the exam | 2026-12-02 |
 | T11 | AC-8 | AC-5 · takes the exam after the last page and sees their score | the T10 test, extended: back on the course after submitting, "You completed this course on" was not visible (the last page still offered Next into the exam) | 2026-12-02 |
 | T12 | AC-5, AC-7 | screens (phone) | Before the change the run passed but saved no `phone-05-done.png` (the T5 skip left out the end of the course); the phone run never reached "Course complete" | 2026-12-02 |
+| T13 | AC-7 | AC-7 · refuses an exam with no questions, so a percentage is never worked out of zero | `scoreExam([], [])` returned `{ ok: true, correct: 0, total: 0 }`, expected the "This exam has changed…" refusal | 2026-12-02 |

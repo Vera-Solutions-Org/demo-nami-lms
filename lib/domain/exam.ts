@@ -62,9 +62,11 @@ export const EXAM_CHANGED = "This exam has changed. Reload to see the new versio
  * Checks a learner's answers against the exam and counts how many are right out of how many (AC-7).
  * Every question weighs the same. Refused: an answer to a question that isn't in the exam, or with an
  * answer that isn't one of that question's own (the exam changed under the learner); two answers to one
- * question; a question left unanswered (Q6 A).
+ * question; a question left unanswered (Q6 A). An exam with no questions is refused too: the admin removed
+ * it under the learner, and a percentage is never worked out of zero.
  */
 export function scoreExam(questions: ScoringQuestion[], answers: Answer[]): ScoreResult {
+  if (questions.length === 0) return { ok: false, reason: EXAM_CHANGED };
   const byId = new Map(questions.map((q) => [q.id, q]));
   for (const answer of answers) {
     const question = byId.get(answer.questionId);

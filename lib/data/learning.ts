@@ -1,7 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { sql } from "@/lib/db";
-import { type Answer, EXAM_CHANGED, type ScoringQuestion, scoreExam } from "@/lib/domain/exam";
+import { type Answer, type ScoringQuestion, scoreExam } from "@/lib/domain/exam";
 
 // Learner-side reads and writes. Learners only ever see Live courses.
 // Progress through the pages is never stored: only a completion, when the learner finishes.
@@ -108,8 +108,6 @@ export async function submitExam(slug: string, learnerId: number, answers: Answe
       from exam_questions q join exam_options o on o.question_id = q.id
       where q.course_id = ${course.id}
       order by q.position, o.position`;
-    // No questions left means the admin removed the exam: these answers belong to a version that's gone.
-    if (rows.length === 0) return { ok: false, reason: EXAM_CHANGED };
     const questions: ScoringQuestion[] = [];
     for (const row of rows) {
       let question = questions.at(-1);
