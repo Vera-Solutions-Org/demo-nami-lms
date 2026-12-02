@@ -12,7 +12,7 @@ export function connect() {
   // the private address (only reachable inside Railway), so from a laptop use the public one.
   const url = process.env.DATABASE_PUBLIC_URL || process.env.DATABASE_URL;
   if (!url) {
-    console.error("DATABASE_URL is not set. Copy .env.example to .env and fill it in, or run `npm run db:local`.");
+    console.error("DATABASE_URL is not set. Copy .env.example to .env (it points at the local database from `npm run dev:local`).");
     process.exit(1);
   }
   return postgres(url, { max: 1, onnotice: () => {} });

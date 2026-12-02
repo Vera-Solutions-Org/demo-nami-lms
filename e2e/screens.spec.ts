@@ -3,6 +3,8 @@ import { continueAs } from "./helpers";
 
 // Not assertions: full-page screenshots of every screen, desktop and phone, for a visual check.
 // Saved to test-results/screens/ (git-ignored). Runs after lms.spec.ts.
+// Completes courses, so it never runs against a deployed app (BASE_URL).
+test.skip(!!process.env.BASE_URL, "Writes data: local test server only.");
 
 // Each size completes a different course (a completed course shows no Complete button).
 const sizes = [

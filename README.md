@@ -11,20 +11,21 @@ In the workshop we build the **Exam feature** on top of it.
 
 ## Run it
 
-Needs Node 22.12+ and a Postgres database (we use Railway).
+Needs Node 22.12+. No database install: local work uses PGlite (Postgres in Node). Railway hosts only the deployed demo.
 
 ```bash
 npm install
-cp .env.example .env      # then set DATABASE_URL to your own Postgres
-npm run db:reset          # DESTRUCTIVE: creates tables and the fictional seed data
-npm run dev               # http://localhost:3000
+cp .env.example .env      # points db:migrate / db:reset at the local database
+npm run dev:local         # local Postgres (saved to .data/) + app on http://localhost:3000; seeds on first run
+npm run db:migrate        # (second terminal) apply new migrations to the local database
+npm run db:reset          # DESTRUCTIVE: back to the fictional seed (local database)
 npm test                  # unit tests (lib/domain), no database needed
 npm run test:e2e          # browser tests: starts its own in-memory Postgres + app on :3100
 ```
 
 `npm run test:e2e` also saves screenshots of every screen (desktop and phone) to `test-results/screens/`.
 
-Deploys go through the Railway CLI only: `railway up -s web --ci -m "<what changed>"`.
+**Railway (deployed demo):** deploys go through the Railway CLI only: `railway up -s web --ci -m "<what changed>"`. Check a deploy with the read-only smoke test: `BASE_URL=<deploy url> npx playwright test smoke` (the other specs skip themselves, because they write data). `npm run db:reset:reference` resets the `db-reference` database.
 
 ## Where things live
 

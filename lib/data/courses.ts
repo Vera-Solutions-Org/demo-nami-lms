@@ -27,7 +27,7 @@ export async function listCoursesForAdmin(): Promise<AdminCourse[]> {
            (select count(*)::int from course_pages p where p.course_id = c.id) as "pageCount",
            (select count(*)::int from course_completions cc where cc.course_id = c.id) as "completionCount"
     from courses c
-    order by c.status desc, c.updated_at desc`;
+    order by case c.status when 'live' then 0 else 1 end, c.updated_at desc`;
 }
 
 export async function getCourseForAdmin(id: number): Promise<{ course: AdminCourse; pages: PageSummary[] } | null> {

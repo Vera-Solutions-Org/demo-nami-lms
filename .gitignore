@@ -23,6 +23,9 @@
 # production
 /build
 
+# local database (npm run dev:local)
+/.data/
+
 # misc
 .DS_Store
 *.pem

@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import { continueAs, switchPersona } from "./helpers";
 
 // One shared, freshly seeded database (e2e/test-server.mjs). Tests run in order, one at a time.
+// These tests create, publish and complete courses, so they never run against a deployed app (BASE_URL).
+test.skip(!!process.env.BASE_URL, "Writes data and needs a fresh seed: local test server only. Use smoke.spec.ts for a deploy.");
 
 test.describe("personas", () => {
   test("landing shows both personas and each lands on its own home", async ({ page }) => {
