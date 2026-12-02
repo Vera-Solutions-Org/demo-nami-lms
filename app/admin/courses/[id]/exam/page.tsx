@@ -31,7 +31,9 @@ export default async function ExamPage({ params }: PageProps<"/admin/courses/[id
           One to five questions. Saving replaces the whole exam. A Live course always keeps an exam once it has one.
         </p>
       </div>
-      <ExamForm courseId={id} initial={initial} />
+      {/* Next keeps a hidden page's state (Activity), so a save must start a fresh form: question ids change on
+          every save, like CourseForm's key on the course page. */}
+      <ExamForm key={exam.map((q) => q.id).join("-") || "new"} courseId={id} initial={initial} />
     </div>
   );
 }
