@@ -26,6 +26,12 @@
 # local database (npm run dev:local)
 /.data/
 
+# Claude Code: personal files, harness log, scratch output (review diffs, /view-doc pages)
+CLAUDE.local.md
+.claude/settings.local.json
+/.claude/logs/
+/.claude/tmp/
+
 # misc
 .DS_Store
 *.pem

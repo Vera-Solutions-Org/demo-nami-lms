@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "requiredMinimumVersion": "2.1.332",
+  "permissions": {
+    "disableBypassPermissionsMode": "disable",
+    "allow": [
+      "Bash(npm test)",
+      "Bash(npm run test)",
+      "Bash(npm run lint)",
+      "Bash(npm run test:e2e)",
+      "Bash(npm run check:harness)",
+      "Bash(npm run test:hooks)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(npx playwright test *)",
+      "Bash(node .claude/scripts/print.mjs *)",
+      "Bash(node .claude/scripts/check-tech-design.mjs *)",
+      "Bash(node .claude/scripts/check-tasks.mjs *)",
+      "Bash(node .claude/scripts/check-ac-tests.mjs *)",
+      "Bash(node .claude/skills/review-code/scripts/collect-diff.mjs *)",
+      "Bash(node .claude/skills/review-code/scripts/check-findings.mjs *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "PowerShell(npm test)",
+      "PowerShell(npm run test)",
+      "PowerShell(npm run lint)",
+      "PowerShell(npm run test:e2e)",
+      "PowerShell(npm run check:harness)",
+      "PowerShell(npx tsc --noEmit)",
+      "PowerShell(npx playwright test *)",
+      "PowerShell(node .claude/scripts/print.mjs *)",
+      "PowerShell(node .claude/scripts/check-tech-design.mjs *)",
+      "PowerShell(node .claude/scripts/check-tasks.mjs *)",
+      "PowerShell(node .claude/scripts/check-ac-tests.mjs *)",
+      "PowerShell(node .claude/skills/review-code/scripts/collect-diff.mjs *)",
+      "PowerShell(node .claude/skills/review-code/scripts/check-findings.mjs *)"
+    ],
+    "ask": [
+      "Bash(npm run db:migrate*)",
+      "Bash(npm run db:reset*)",
+      "Bash(node db/scripts/*)",
+      "Bash(npm install*)",
+      "Bash(npm i *)",
+      "Bash(npm uninstall *)",
+      "Bash(npx shadcn *)",
+      "Bash(git push*)",
+      "Bash(git reset --hard*)",
+      "Bash(gh pr merge *)",
+      "Bash(railway *)",
+      "Bash(npx railway *)",
+      "PowerShell(npm run db:migrate*)",
+      "PowerShell(npm run db:reset*)",
+      "PowerShell(node db/scripts/*)",
+      "PowerShell(npm install*)",
+      "PowerShell(npm i *)",
+      "PowerShell(npm uninstall *)",
+      "PowerShell(npx shadcn *)",
+      "PowerShell(git push*)",
+      "PowerShell(git reset --hard*)",
+      "PowerShell(gh pr merge *)",
+      "PowerShell(railway *)",
+      "PowerShell(npx railway *)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Edit(./.claude/settings.json)",
+      "Edit(./.claude/hooks/**)",
+      "Edit(./.claude/scripts/**)",
+      "Edit(./.claude/skills/*/scripts/**)",
+      "Edit(./REVIEW.md)",
+      "Edit(./evals/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-secrets.mjs"], "onFailure": "block", "timeout": 10 }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-migrations.mjs"], "onFailure": "block", "timeout": 10 }
+        ]
+      },
+      {
+        "matcher": "Skill|Agent|Task",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log-event.mjs"], "async": true, "timeout": 5 }
+        ]
+      }
+    ],
+    "PreSkillShellCommand": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-secrets.mjs"], "onFailure": "block", "timeout": 10 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/stop-run-tests.mjs"], "timeout": 150 }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      { "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log-event.mjs"], "async": true, "timeout": 5 }] }
+    ],
+    "PostToolUseFailure": [
+      { "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log-event.mjs"], "async": true, "timeout": 5 }] }
+    ],
+    "PermissionDenied": [
+      { "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log-event.mjs"], "async": true, "timeout": 5 }] }
+    ],
+    "PreCompact": [
+      { "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log-event.mjs"], "async": true, "timeout": 5 }] }
+    ],
+    "StopFailure": [
+      { "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log-event.mjs"], "async": true, "timeout": 5 }] }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt",
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/log-event.mjs"], "async": true, "timeout": 5 }]
+      }
+    ]
+  }
+}

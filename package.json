@@ -12,6 +12,8 @@
     "db:migrate": "node --env-file-if-exists=.env db/scripts/migrate.mjs",
     "db:reset": "node --env-file-if-exists=.env db/scripts/reset.mjs",
     "test:e2e": "playwright test",
+    "test:hooks": "node .claude/hooks/tests/run.mjs",
+    "check:harness": "node .claude/scripts/check-steering.mjs",
     "db:reset:reference": "railway run -s db-reference -- npm run db:reset"
   },
   "dependencies": {
