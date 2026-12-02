@@ -26,7 +26,7 @@ Tasks are built in this order; each needs the ones before it. PR 1 is the exam's
 - Domain: a new rule that accepts an exam of one to five questions, each with four answers and exactly one marked correct, and gives a reason otherwise. It also refuses blank text, text over 500 characters, and two answers to one question with the same text (ignoring case and spaces at either end), as the tech design's assumptions say.
 **Works when:** the rule's unit tests pass for one and five questions (accepted), and for zero and six questions, a question with three or five answers, none or two correct, a blank answer, a 501-character question and two answers "Yes" and " yes " (each refused with its own reason).
 **Reviewer checks:** the limits match AC-2 · An exam has one to five questions and AC-3 · Each question has four options and exactly one correct exactly, and the rule is a pure function with no database (R3). This task proves the rule; T2 proves the server enforces it.
-- [ ] done
+- [x] done
 
 ### T2 · Store a course's exam: the admin saves the whole exam at once and reads it back
 **What changes**
