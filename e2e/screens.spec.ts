@@ -7,8 +7,8 @@ import { continueAs } from "./helpers";
 test.skip(!!process.env.BASE_URL, "Writes data: local test server only.");
 
 // Each size completes a different course (a completed course shows no Complete button).
-// The phone's course got an exam in lms.spec.ts (a course needs one to go Live, AC-4), so its Complete
-// button is refused and the done screen is skipped until the learner can take the exam (T10).
+// The phone's course got a one-question exam in lms.spec.ts (a course needs one to go Live, AC-4), so
+// Next on its last page leads to the exam, which the phone run answers and submits (AC-5, AC-7).
 const sizes = [
   { name: "desktop", viewport: { width: 1440, height: 900 }, course: /Protecting Personal Information/, endsWithExam: false },
   { name: "phone", viewport: { width: 390, height: 844 }, course: /Running an Inclusive Event/, endsWithExam: true },
@@ -35,11 +35,16 @@ for (const size of sizes) {
       while (await next.isVisible()) await next.click();
       await page.waitForTimeout(400);
       await shot("04-reader-last");
-      if (!size.endsWithExam) {
+      if (size.endsWithExam) {
+        await page.getByRole("radio", { name: "Yes", exact: true }).check();
+        await page.getByRole("button", { name: "Submit" }).click();
+        await page.getByText("Course complete", { exact: true }).waitFor();
+        await page.getByTestId("exam-score").waitFor();
+      } else {
         await page.getByRole("button", { name: "Complete course" }).click();
         await page.getByText("Course complete", { exact: true }).waitFor();
-        await shot("05-done");
       }
+      await shot("05-done");
 
       await page.goto("/");
       await continueAs(page, "admin");

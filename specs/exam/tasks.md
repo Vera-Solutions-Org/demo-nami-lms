@@ -128,7 +128,7 @@ Tasks are built in this order; each needs the ones before it. PR 1 is the exam's
 - Tests: the phone run of the screenshot spec no longer skips the end of the course when it ends with an exam. It answers the exam, submits, waits for the course-complete screen and takes its course-complete shot again, as it did before T5. The skip added in T5 goes.
 **Works when:** the browser tests pass and the phone run saves the course-complete shot again, showing the score (AC-5 · The exam is the final screen, AC-7 · The learner sees their score).
 **Reviewer checks:** the phone run's coverage is back to what it was before T5, plus the exam (test rule T3); nothing else in the spec changes.
-- [ ] done
+- [x] done
 
 ### T13 · Scoring refuses an exam with no questions, so a percentage is never worked out of zero (review finding 2)
 **What changes**
