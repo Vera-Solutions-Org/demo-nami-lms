@@ -49,6 +49,8 @@
 **Next:** <the next command to run, e.g. /build-feature exam T4>
 ```
 
+Leave a line out until it has something real, with no placeholder: **Progress** starts at "Tasks drafted" (when `tasks.md` exists), **Branch** at "Building". Why: `/build-feature` creates the branch when the Branch line has no commit, and `/review-code` reviews from that commit.
+
 **Phases, in order, and who writes each** (the next skill checks for them, so use these exact words):
 
 | Phase | Written by | The next step checks for it |

@@ -23,7 +23,7 @@ The tech design holds the decisions the person made (Questions for you, Changed 
 
 If `state.md`'s Phase isn't "Tasks approved" or "Building", stop and say so. Pick the task: `$1` if given, else the first unchecked one. Say which task you're building and which ACs it covers.
 
-**First task only:** if `state.md` has no Branch line, create the feature branch with `git switch -c $0` and fill in the Branch line (base: `git log -1 --format=%h` before switching). `/review-code` reviews everything since that base.
+**First task only:** if `state.md` has no Branch line, or the line has no commit hash after `base`, create the feature branch with `git switch -c $0` and fill in the Branch line (base: `git log -1 --format=%h` before switching). `/review-code` reviews everything since that base.
 
 ## 2. Steps
 1. **Find the code** for this task's layers with Grep and Glob, starting from the patterns to copy in `steering/architecture.md`. Print the paths you'll read before reading them. If the task changes the database, read `steering/schema.md` too.

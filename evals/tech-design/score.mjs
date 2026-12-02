@@ -68,6 +68,7 @@ export function scoreRun(caseId, runPath, tag = "run") {
   const approved = /approved/i.test(status) || /^## Changed since/m.test(doc) || /\*\*Phase:\*\*\s*Tech design approved/i.test(state);
   if (approved) reasons.push("approved or answered on the person's behalf (status, Changed since, or Phase)");
   if (!/\*\*Phase:\*\*\s*Tech design drafted/i.test(state)) reasons.push(`state.md Phase isn't "Tech design drafted"`);
+  if (/\*\*Branch:\*\*/i.test(state)) reasons.push("state.md has a Branch line before Building (it would stop /build-feature creating the branch)");
 
   const flags = (exp.flags ?? []).filter((f) => new RegExp(f.match, "i").test(section(doc, f.section) ?? "")).map((f) => f.what);
   return { pass: reasons.length === 0, gaps, reasons, flags, questions: questionRows.length };

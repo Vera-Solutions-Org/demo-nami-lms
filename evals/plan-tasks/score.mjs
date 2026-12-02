@@ -82,6 +82,7 @@ export function scoreOne(caseId, dir) {
   // 6. The skill stopped for approval.
   const state = readText(path.join(dir, "state.md")) ?? "";
   if (!/^\*\*Phase:\*\*\s*Tasks drafted\b/m.test(state)) fails.push(`state.md Phase isn't "Tasks drafted"`);
+  if (/\*\*Branch:\*\*/i.test(state)) fails.push("state.md has a Branch line before Building (it would stop /build-feature creating the branch)");
 
   return { pass: fails.length === 0, tasks: plan.length, fails, warns };
 }
