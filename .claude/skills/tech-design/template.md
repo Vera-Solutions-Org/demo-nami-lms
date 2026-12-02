@@ -3,7 +3,7 @@
 > Reader test: <added after the doc-reader pass>
 
 ## In short
-<3–5 plain lines a non-engineer can read: the problem, what we'll build, what stays the same.>
+<3–5 plain lines a non-engineer can read, no code names: the problem, what we'll build, what stays the same.>
 
 ## Questions for you
 | # | Question | Options | Recommended |

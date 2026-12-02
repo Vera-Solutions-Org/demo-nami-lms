@@ -57,7 +57,7 @@ const changedTests = status.filter((l) => /^[MDR]/.test(l) && isTest(l.split("\t
 const dirty = git("status", "--porcelain", "--untracked-files=no").trim();
 
 console.log(`Range: ${base} (${from.slice(0, 7)}) → HEAD (${head})`);
-console.log(`Diff for the reviewer: ${path.relative(ROOT, out).split(path.sep).join("/")}`);
+console.log(`Diff for the reviewer: ${path.relative(ROOT, out).split(path.sep).join("/")} (${diff.split("\n").length} lines)`);
 console.log(`Changed files (${status.length}):`);
 for (const l of status) {
   const f = l.split("\t").at(-1);
@@ -65,3 +65,7 @@ for (const l of status) {
 }
 console.log(`Existing tests changed or deleted: ${changedTests.length ? changedTests.map((l) => l.replace("\t", " ")).join(", ") : "none"}`);
 if (dirty) console.log("Note: there are uncommitted changes; they are NOT in this review. Commit them first to include them.");
+// The rubric shouldn't change in the branch it judges: flag it so a person reviews that change on its own.
+if (status.some((l) => l.split("\t").slice(1).includes("REVIEW.md"))) {
+  console.log("WARNING: this branch changes REVIEW.md, the rules this review uses. Show the person, and get that change reviewed separately.");
+}

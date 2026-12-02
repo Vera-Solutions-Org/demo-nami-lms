@@ -17,12 +17,13 @@ Goal: a review a person can act on in about 5 minutes: verdict first, existing t
 !`node .claude/scripts/print.mjs REVIEW.md specs/$0/state.md`
 
 ## 2. Steps
-1. **Collect the diff:** `node .claude/skills/review-code/scripts/collect-diff.mjs $0 $1`. The base is the commit on `state.md`'s Branch line (where `/build-feature` started the branch), or `$1` if given, else `main`. It writes the diff to `.claude/tmp/review-$0.diff` and prints the changed files and any existing tests that changed. If there's nothing to review, stop. If it notes uncommitted changes, tell the person they aren't in the review.
-2. **Start `code-reviewer`.** Its task message contains: the feature name `$0`, the diff path, the changed-file list from step 1, and **the full text of REVIEW.md as printed above, copied verbatim** (that's its rubric; a summary would drift). Wait for its report.
-3. **Save the report** verbatim to `specs/$0/review.md` under `## Reviewer report`, with a header line: base, head, date, "code-reviewer".
+<!-- Maintainers: scripts run by repo path, not ${CLAUDE_SKILL_DIR}, so the allow rules in settings.json match and there's no prompt. -->
+1. **Collect the diff:** `node .claude/skills/review-code/scripts/collect-diff.mjs $0 $1`. The base is the commit on `state.md`'s Branch line (where `/build-feature` started the branch), or `$1` if given, else `main`. It writes the diff to `.claude/tmp/review-$0.diff` and prints the changed files and any existing tests that changed. If there's nothing to review, stop. If it notes uncommitted changes, tell the person they aren't in the review. If it warns that `REVIEW.md` changed, show that first.
+2. **Start `code-reviewer`.** Its task message contains: the feature name `$0`, the diff path and its line count, the changed-file list from step 1, and **the full text of REVIEW.md as printed above, copied verbatim** (that's its rubric; a summary would drift). Wait for its report.
+3. **Save the report** verbatim to `specs/$0/review.md`, laid out as `${CLAUDE_SKILL_DIR}/template.md`.
 4. **Verify:** `node .claude/skills/review-code/scripts/check-findings.mjs $0`. Paste its output under `## Verification`.
 5. **Show the person**, in this order: the verdict; existing tests changed or deleted; the kept findings as a table (`file:line` · rule · what's wrong · severity · fix), must fix first; one line "Dropped: N (why)"; the Unsure list.
-6. **Ask for a decision on each kept finding:** accept (fix it), revise (fix it differently: say how), reject (wrong or not worth it: say why), escalate (needs someone else). Record them in a `## Decisions` table in `specs/$0/review.md`, then a line `Accepted: <n> of <m>`. Why record it: the accept rate tells you over time whether the reviewer earns its place.
+6. **Ask for a decision on each kept finding:** accept (fix it), revise (fix it differently: say how), reject (wrong or not worth it: say why), escalate (needs someone else). Record them in the Decisions table and the `Accepted: <n> of <m>` line. Why record it: the accept rate tells you over time whether the reviewer earns its place.
 7. **Update `state.md`:** Phase "Review", Next: accepted fixes as new tasks (`/build-feature $0` after adding them to `tasks.md`), or ready to open a PR.
 
 ## Gotchas

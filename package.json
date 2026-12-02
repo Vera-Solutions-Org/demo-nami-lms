@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "test:hooks": "node .claude/hooks/tests/run.mjs",
     "check:harness": "node .claude/scripts/check-steering.mjs",
+    "verify": "npm run check:harness && npm run test:hooks && npm test",
     "eval:reviewer": "node evals/code-reviewer/run.mjs",
     "db:reset:reference": "railway run -s db-reference -- npm run db:reset"
   },

@@ -1,9 +1,9 @@
-// node .claude/scripts/check-ac-tests.mjs <feature>
+// node .claude/skills/build-feature/scripts/check-ac-tests.mjs <feature>
 // Every acceptance criterion has a test that names it, and every such test was seen failing before it passed
 // (recorded in specs/<feature>/test-evidence.md). A test that never failed proves nothing.
-import { featureArg, listFiles, parseACs, read, reporter, tableRows } from "./lib.mjs";
+import { featureArg, listFiles, parseACs, read, reporter, tableRows } from "../../../scripts/lib.mjs";
 
-const feature = featureArg("node .claude/scripts/check-ac-tests.mjs <feature> [--only AC-1,AC-3]");
+const feature = featureArg("node .claude/skills/build-feature/scripts/check-ac-tests.mjs <feature> [--only AC-1,AC-3]");
 const onlyArg = process.argv.includes("--only") ? (process.argv[process.argv.indexOf("--only") + 1] ?? "") : null;
 const only = onlyArg === null ? null : new Set(onlyArg.split(",").map((s) => s.trim()).filter((s) => /^AC-\d+$/.test(s)));
 if (only && only.size === 0) {

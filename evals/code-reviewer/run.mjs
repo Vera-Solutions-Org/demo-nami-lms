@@ -35,10 +35,13 @@ console.log(`Reviewer eval → ${path.relative(ROOT, outDir)} · cases ${cases.j
 for (const c of cases) {
   for (let n = 1; n <= runs; n++) {
     // The prompt goes in on stdin, not as an argument: REVIEW.md holds | < > and quotes that a Windows
-    // shell would mangle, and no shell is needed (claude is a real executable).
+    // shell would mangle. The native installer's claude is a real executable, so no shell is needed;
+    // an npm install on Windows is claude.cmd, which only a shell can start (the arguments are plain words).
     const cli = ["-p", "--agent", "code-reviewer", "--permission-mode", "dontAsk", "--allowedTools", "Read", "Glob", "Grep", "--max-budget-usd", "2", "--output-format", "text"];
     if (model) cli.push("--model", model);
-    const r = spawnSync("claude", cli, { cwd: ROOT, input: task(c), encoding: "utf8", timeout: 600_000, maxBuffer: 16 * 1024 * 1024 });
+    const opts = { cwd: ROOT, input: task(c), encoding: "utf8", timeout: 600_000, maxBuffer: 16 * 1024 * 1024 };
+    let r = spawnSync("claude", cli, opts);
+    if (r.error?.code === "ENOENT" && process.platform === "win32") r = spawnSync("claude", cli, { ...opts, shell: true });
     const file = path.join(outDir, `${c}-r${n}.md`);
     writeFileSync(file, r.status === 0 ? r.stdout : `RUN FAILED (exit ${r.status})\n${r.error?.message ?? ""}\n${r.stderr ?? ""}`);
     console.log(`  ${c} run ${n}: ${r.status === 0 ? "saved" : `failed (exit ${r.status})`}`);

@@ -1,7 +1,7 @@
 # Conventions: where things go, what "done" means
 
 > **Purpose:** where new files and spec documents go, how tests and commits are named, and what "done" means for a task.
-> **Read by:** plan-tasks, build-feature, the check scripts (`.claude/scripts/`) · **Owner:** @eng-leads
+> **Read by:** plan-tasks, build-feature, the check scripts (each skill's `scripts/`) · **Owner:** @eng-leads
 > **Not here:** coding rules → `coding-rules.md` · how to write tests and test data → `.claude/rules/tests.md` · review output → `REVIEW.md`
 
 <!-- Maintainers: the check scripts parse the formats below (AC headings, test names, task blocks, commit messages).

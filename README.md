@@ -19,11 +19,15 @@ cp .env.example .env      # points db:migrate / db:reset at the local database
 npm run dev:local         # local Postgres (saved to .data/) + app on http://localhost:3000; seeds on first run
 npm run db:migrate        # (second terminal) apply new migrations to the local database
 npm run db:reset          # DESTRUCTIVE: back to the fictional seed (local database)
-npm test                  # unit tests (lib/domain), no database needed
+npm test                  # unit tests (lib/domain) + data tests (lib/data, their own in-memory Postgres)
 npm run test:e2e          # browser tests: starts its own in-memory Postgres + app on :3100
 ```
 
 `npm run test:e2e` also saves screenshots of every screen (desktop and phone) to `test-results/screens/`.
+
+**Windows:** the same commands work in PowerShell. Two things first:
+1. Install [Git for Windows](https://git-scm.com/download/win). Claude Code runs the skills' `` !`…` `` lines through its Git Bash; without it, every skill fails before it starts.
+2. Run `claude update` (needs v2.1.332 or later), then `npm run verify` once. It runs the harness check, the hook tests and the fast tests; when it ends with tests passing, the setup works on this laptop.
 
 **Railway (deployed demo):** deploys go through the Railway CLI only: `railway up -s web --ci -m "<what changed>"`. Check a deploy with the read-only smoke test: `BASE_URL=<deploy url> npx playwright test smoke` (the other specs skip themselves, because they write data). `npm run db:reset:reference` resets the `db-reference` database.
 
@@ -45,4 +49,4 @@ npm run test:e2e          # browser tests: starts its own in-memory Postgres + a
 | `specs/<feature>/` | One folder per feature: one-pager, acceptance criteria, then what the skills write |
 | `evals/code-reviewer/` | Does the reviewer still catch planted bugs? `npm run eval:reviewer` (costs tokens) |
 
-Harness checks: `npm run check:harness` (steering index, headers, rule IDs, no line numbers) and `npm run test:hooks` (piped-JSON cases for every hook). Needs Claude Code v2.1.332 or later.
+Harness checks: `npm run check:harness` (steering index, headers, rule IDs, no line numbers) and `npm run test:hooks` (piped-JSON cases for every hook); `npm run verify` runs both plus `npm test`. Needs Claude Code v2.1.332 or later.

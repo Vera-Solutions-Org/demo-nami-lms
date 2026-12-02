@@ -1,9 +1,9 @@
-// node .claude/scripts/check-tasks.mjs <feature> [--final]
+// node .claude/skills/plan-tasks/scripts/check-tasks.mjs <feature> [--final]
 // Checks specs/<feature>/tasks.md: format, AC coverage, no copied AC text, no paths or code names in task blocks.
 // --final also requires the reader-test line at the top.
-import { LINE_REF, PLACEHOLDER, READER_TEST, featureArg, findVague, parseACs, parseRuleIds, read, reporter, section, tableRows } from "./lib.mjs";
+import { LINE_REF, PLACEHOLDER, READER_TEST, featureArg, findVague, parseACs, parseRuleIds, read, reporter, section, tableRows } from "../../../scripts/lib.mjs";
 
-const feature = featureArg("node .claude/scripts/check-tasks.mjs <feature> [--final]");
+const feature = featureArg("node .claude/skills/plan-tasks/scripts/check-tasks.mjs <feature> [--final]");
 const final = process.argv.includes("--final");
 const file = `specs/${feature}/tasks.md`;
 const r = reporter(`check-tasks · ${file}`);

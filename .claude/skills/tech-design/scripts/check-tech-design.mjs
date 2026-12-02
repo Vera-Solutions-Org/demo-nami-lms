@@ -1,10 +1,10 @@
-// node .claude/scripts/check-tech-design.mjs <feature> [--final]
+// node .claude/skills/tech-design/scripts/check-tech-design.mjs <feature> [--final]
 // Checks specs/<feature>/tech-design.md against the agreed format (steering/conventions.md, /tech-design template).
 // --final also requires the reader-test line at the top (added after the doc-reader pass).
 import { existsSync } from "node:fs";
-import { LINE_REF, PLACEHOLDER, READER_TEST, abs, featureArg, findVague, parseACs, parseRuleIds, read, reporter, section, splitAppendix, tableRows } from "./lib.mjs";
+import { LINE_REF, PLACEHOLDER, READER_TEST, abs, featureArg, findVague, parseACs, parseRuleIds, read, reporter, section, splitAppendix, tableRows } from "../../../scripts/lib.mjs";
 
-const feature = featureArg("node .claude/scripts/check-tech-design.mjs <feature> [--final]");
+const feature = featureArg("node .claude/skills/tech-design/scripts/check-tech-design.mjs <feature> [--final]");
 const final = process.argv.includes("--final");
 const file = `specs/${feature}/tech-design.md`;
 const r = reporter(`check-tech-design · ${file}`);

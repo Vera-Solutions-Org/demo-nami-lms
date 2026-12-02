@@ -12,7 +12,7 @@ Goal: `specs/$0/tasks.md`: an ordered list of small tasks, each one behaviour a 
 - Plan only: no code, tests or migrations. Why: the person approves the plan before the build starts.
 - Small tasks are for the person reading the diff, not for Claude: one behaviour each, about one layer's worth of change plus its test.
 - Task blocks name the layer and the visible effect ("Backend: save the rating, refusing learners who haven't finished"), never file paths or code names. Why: the build step finds the files; the plan stays readable and doesn't go stale.
-- Cite `AC-n · title` and `Rn`; never copy Given/When/Then text into tasks.
+- Cite `AC-n · title` and `Rn`; never copy Given/When/Then text into tasks. Why: a copy drifts when the AC changes.
 
 ## 1. Context (loaded for you)
 !`node .claude/scripts/print.mjs specs/$0/state.md specs/$0/tech-design.md specs/$0/acceptance-criteria.md`
@@ -24,13 +24,13 @@ If `state.md`'s Phase isn't "Tech design approved" (or "Tasks drafted", when rev
 ## 2. Steps
 1. **Write** `specs/$0/tasks.md` from `${CLAUDE_SKILL_DIR}/template.md`, with `${CLAUDE_SKILL_DIR}/references/example-tasks.md` as the one worked example (a different feature: take the shape only).
    - **Order** so the app works after every task: storage → rules → server → screens, or a thin slice through all layers for one behaviour at a time when that reads better.
-   - **Every task** has What changes (one line per layer), Works when (something a person can watch happen), Reviewer checks (the one thing to judge by hand, citing `Rn`), and a checkbox.
-   - **Every task must be provable by a test at its end** (test first, see `.claude/rules/tests.md`): a rule by a unit test, storing or refusing by a data test, a screen by a browser test. A task whose behaviour can only be seen through a screen that a later task builds is in the wrong order, or should be one vertical slice.
+   - **Every task** fills every field of the template's task block.
+   - **Every task must be provable by a test at its end**, of a kind from `.claude/rules/tests.md`. A task whose behaviour can only be seen through a screen that a later task builds is in the wrong order, or should be one vertical slice.
    - **Flag** a task that changes the database or decides who sees what with `**Needs a person:**` and why (a migration someone runs, a rule worth a second look).
-   - **Group** tasks into PRs of about 400 changed lines or fewer; say why in the 3–4 lines under the plan table.
-2. **Check** with `node .claude/scripts/check-tasks.mjs $0`. Fix and rerun until ✓. If it warns about more than ~10 tasks, ask the person whether to split the feature; never merge tasks to fit.
-3. **Reader test.** Start `doc-reader` on `specs/$0/tasks.md` (and `specs/$0/acceptance-criteria.md`) with these core questions: In what order do we build, and why? Pick any task: what changes, and how do we know it works? What must the reviewer judge by hand? Is any task too big to say in one sentence? Fix, move or reject each unclear spot (max 2 rounds) and add the `> Reader test: …` line under the title.
-4. **Final check:** `node .claude/scripts/check-tasks.mjs $0 --final` → ✓.
+   - **Group** tasks into PRs of about 400 changed lines or fewer.
+2. **Check** with `node .claude/skills/plan-tasks/scripts/check-tasks.mjs $0`. Fix and rerun until ✓. If it warns about more than ~10 tasks, ask the person whether to split the feature; never merge tasks to fit.
+3. **Reader test.** Start `doc-reader` on `specs/$0/tasks.md` (and `specs/$0/acceptance-criteria.md`) with these core questions: In what order do we build, and why? Pick any task: what changes, and how do we know it works? What must the reviewer judge by hand? Is any task too big to say in one sentence? Why a subagent: a fresh reader who didn't see this conversation finds what the plan assumes but doesn't say; you can't, because you know it. Fix, move or reject each unclear spot (max 2 rounds) and add the `> Reader test: …` line under the title.
+4. **Final check:** `node .claude/skills/plan-tasks/scripts/check-tasks.mjs $0 --final` → ✓.
 5. **Update `state.md`:** Phase "Tasks drafted", Progress "0 of [n]", Next "approve, then /build-feature $0".
 6. **Stop for the person.** Show the plan table, the PR grouping and the reader-test line. On approval, set `state.md` to Phase "Tasks approved" with who approved and the date, and Next to `/build-feature $0`.
 
