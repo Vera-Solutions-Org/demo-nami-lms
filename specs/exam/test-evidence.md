@@ -10,3 +10,6 @@
 | T2 | — | refuses a question over 300 characters and allows exactly 300 | stub returned `{ ok: true }` for 301 characters | 2026-12-02 |
 | T2 | — | refuses an option over 200 characters and allows exactly 200 | stub returned `{ ok: true }` for 201 characters | 2026-12-02 |
 | T2 | — | allows two identical options | passed on the stub (an "accepts" case) | 2026-12-02 |
+| T3 | AC-7 | AC-7 · counts the answers that equal each question's correct option | stub `scoreExam` returned `{ correct: 0, total: 0 }` | 2026-12-02 |
+| T3 | AC-7 | AC-7 · shows right out of asked as a whole percent, halves rounding up | stub `scorePercent` returned 0 for 1 of 3 | 2026-12-02 |
+| T3 | — | rounds an exact half up, not down | stub returned 0 for 1 of 8 | 2026-12-02 |

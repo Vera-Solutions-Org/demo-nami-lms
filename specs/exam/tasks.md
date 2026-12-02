@@ -43,7 +43,7 @@ Tasks are built in number order; each one builds on the one before. The feature 
 - Domain: a rule that counts the answers equal to each question's correct option, and a rule that turns right-out-of-asked into a whole percent with halves rounding up (tech design Q4).
 **Works when:** the unit tests show 1 of 3 as 33%, 2 of 3 as 67%, 0 of 5 as 0% and 5 of 5 as 100%, and the count gives 2 for three answers of which two equal the correct option.
 **Reviewer checks:** every question weighs the same and the rounding is halves-up, not round-down (R3).
-- [ ] done
+- [x] done
 
 ### T4 · Store a course's exam, saved whole, refusing an invalid one
 **What changes**

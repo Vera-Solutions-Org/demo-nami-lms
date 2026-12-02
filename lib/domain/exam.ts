@@ -21,6 +21,19 @@ export type UncheckedExamQuestion = {
   correctOption: number;
 };
 
+/** Questions right out of questions asked: an answer counts when it equals that question's correct option. */
+export function scoreExam(correctOptions: readonly number[], answers: readonly number[]): { correct: number; total: number } {
+  const correct = correctOptions.filter((option, i) => answers[i] === option).length;
+  return { correct, total: correctOptions.length };
+}
+
+/** Right out of asked as a whole percent, halves rounding up (tech design Q4). Every question weighs the same. */
+export function scorePercent(correct: number, total: number): number {
+  if (total <= 0) return 0;
+  // Multiply before dividing so 1 of 8 is exactly 12.5 and Math.round takes it up to 13.
+  return Math.round((correct * 100) / total);
+}
+
 /** An exam has one to five questions, each with a question, four filled-in options and one correct (AC-2, AC-3). */
 export function validateExam(questions: readonly UncheckedExamQuestion[]): RuleResult {
   if (questions.length < 1) return { ok: false, reason: "An exam needs at least one question." };

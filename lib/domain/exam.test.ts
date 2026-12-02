@@ -1,5 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { validateExam, type UncheckedExamQuestion } from "./exam";
+import { scoreExam, scorePercent, validateExam, type UncheckedExamQuestion } from "./exam";
+
+describe("scoreExam", () => {
+  it("AC-7 · counts the answers that equal each question's correct option", () => {
+    expect(scoreExam([0, 2, 3], [0, 2, 1])).toEqual({ correct: 2, total: 3 });
+  });
+});
+
+describe("scorePercent", () => {
+  it("AC-7 · shows right out of asked as a whole percent, halves rounding up", () => {
+    expect(scorePercent(1, 3)).toBe(33);
+    expect(scorePercent(2, 3)).toBe(67);
+    expect(scorePercent(0, 5)).toBe(0);
+    expect(scorePercent(5, 5)).toBe(100);
+  });
+
+  it("rounds an exact half up, not down", () => {
+    expect(scorePercent(1, 8)).toBe(13);
+  });
+});
 
 function question(overrides: Partial<UncheckedExamQuestion> = {}): UncheckedExamQuestion {
   return {
