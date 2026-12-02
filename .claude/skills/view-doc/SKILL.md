@@ -1,7 +1,7 @@
 ---
 name: view-doc
-description: Turns one spec document (tech design, tasks, review) into a single self-contained local HTML page that's easier to read, with tables, a diagram where 3+ parts interact, collapsible appendix, AC and rule IDs explained on hover. With "review" on a tech design, it shows the approver's view first and folds the detail (progressive disclosure). Saves the page next to the markdown; with "artifact" it also publishes it as a private Claude artifact to share with the approver. The markdown stays the source of truth. Use when someone says "view the doc", "show me the tech design as a page", "review view", "share the design as an artifact", "/view-doc [path] [review] [artifact]".
-argument-hint: [path to a .md file under specs/] [review] [artifact]
+description: Turns one spec document (tech design, tasks, review) into a single self-contained local HTML page that's easier to read, with tables, a diagram where 3+ parts interact, collapsible appendix, AC and rule IDs explained on hover. With "review" on a tech design, it shows the approver's view first and folds the detail (progressive disclosure). Saves the page next to the markdown; with "artifact" it also publishes it as a private Claude artifact to share with the approver. The markdown stays the source of truth. Use when someone says "view the doc", "show me the tech design as a page", "review view", "share the design as an artifact", "show the PR for the reviewer", "/view-doc [path] [review | pr] [artifact]". With "pr" on a PR description it makes an interactive reviewer's checklist: what to judge by hand, what's already checked and how, the decisions people made.
+argument-hint: [path to a .md file under specs/] [review | pr] [artifact]
 disable-model-invocation: true
 context: fork
 ---
@@ -13,7 +13,9 @@ Goal: `specs/<feature>/<doc>[-review].html`, next to the markdown (e.g. `specs/e
 
 If that printed MISSING or REFUSED, stop and say which path is needed.
 
-**Options** (the words after the path, in any order: "$1" "$2"): `review` and `artifact`.
+**Options** (the words after the path, in any order: "$1" "$2"): `review`, `pr` and `artifact`.
+
+**PR mode:** if the options include `pr` and `$0` is a `pr-description.md`, read `${CLAUDE_SKILL_DIR}/references/pr-mode.md` and follow it instead of step 2: an interactive page for the senior developer reviewing the PR. `pr` on any other document: say it only applies to a PR description (written by `/review-code`) and make the full page.
 
 **Mode:** if the options include `review` and `$0` is a `tech-design.md`, read `${CLAUDE_SKILL_DIR}/references/review-mode.md` and follow it instead of step 2. Why a separate file: only review mode needs it, so the full page doesn't carry those rules. `review` on any other document: say it only applies to tech designs and make the full page.
 
