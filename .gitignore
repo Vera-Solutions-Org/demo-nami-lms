@@ -32,6 +32,8 @@ CLAUDE.local.md
 .claude/settings.local.json
 /.claude/logs/
 /.claude/tmp/
+# /view-doc pages sit next to their markdown; the markdown is the source of truth
+/specs/**/*.html
 /.claude/skills/*/evals/runs/
 
 # misc

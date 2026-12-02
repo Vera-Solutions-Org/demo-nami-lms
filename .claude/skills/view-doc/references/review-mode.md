@@ -25,4 +25,4 @@ One `<details>` per appendix section, closed: Technical decisions, How each AC i
 After Level 1, if a routine item in the appendix's Technical decisions looks like it meets the doc's own test for a technical question or a major change (a schema shape, a change to existing data, a new dependency, a rule exception), add a box titled **"Viewer's note: you may want to look at"** listing it with one sentence on why. Style it differently from the doc's content, and say "This is the viewer's suggestion, not part of the design." Never move, hide or reword anything because of it. If nothing qualifies, leave the box out.
 
 ## Format
-Inline CSS only, light and dark readable, no network. Save as `.claude/tmp/view/<feature>-tech-design-review.html` and print the path.
+Inline CSS only, light and dark readable, no network. Save as `specs/<feature>/tech-design-review.html` (next to the markdown) and print the path. Then SKILL.md step 4 (artifact) applies as usual.
