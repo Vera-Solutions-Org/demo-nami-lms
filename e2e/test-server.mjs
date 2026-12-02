@@ -1,7 +1,8 @@
 // Starts everything the browser tests need, with no database install:
 //   1. an in-memory Postgres (PGlite) on port 5433,
 //   2. a fresh schema + seed (same code as `npm run db:reset`),
-//   3. `next dev` on port 3100, as the database's only client.
+//   3. `next dev` on port 3100, as the database's only client, building in `.next-e2e/` so it can run
+//      while `npm run dev:local` (which uses `.next/`) is up.
 // PGlite accepts one connection at a time, so the app's pool is limited to 1.
 // Playwright starts this through `webServer` in playwright.config.ts.
 import { spawn } from "node:child_process";
@@ -27,7 +28,7 @@ await sql.end();
 const next = spawn("npx", ["next", "dev", "--port", String(APP_PORT)], {
   stdio: "inherit",
   shell: process.platform === "win32",
-  env: { ...process.env, DATABASE_URL: url, DB_POOL_MAX: "1" },
+  env: { ...process.env, DATABASE_URL: url, DB_POOL_MAX: "1", NEXT_DIST_DIR: ".next-e2e" },
 });
 
 const stop = async () => {

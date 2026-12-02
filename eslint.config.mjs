@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The browser tests' own build folder (see e2e/test-server.mjs)
+    ".next-e2e/**",
   ]),
 ]);
 
