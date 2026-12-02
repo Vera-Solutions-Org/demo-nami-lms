@@ -1,6 +1,6 @@
 # Tech design: <Feature>
 > Status: draft v1 · Approver: a senior engineer, reading the top once · Builder: Claude and the developer, using the appendix
-> Reader test: <added after the doc-reader pass>
+> Reader test: not run yet. Once the questions are answered and the spikes are done, run `@agent-doc-reader` on this file.
 > Claims verified: <added after the claim-verifier pass>
 
 <!-- APPROVER VIEW: everything above the Appendix. A senior engineer approves from here in about 5 minutes. -->

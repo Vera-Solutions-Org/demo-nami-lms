@@ -1,9 +1,9 @@
 // node .claude/skills/tech-design/scripts/check-tech-design.mjs <feature> [--final]
 // Checks specs/<feature>/tech-design.md against the agreed format (steering/conventions.md, /tech-design template).
-// --final also requires the reader-test and claims-verified lines at the top, and a verifier verdict on every
-// Evidence row (added after the doc-reader and claim-verifier passes).
+// --final also requires the claims-verified line at the top and a verifier verdict on every Evidence row (added
+// after the claim-verifier pass). The reader test isn't required: the person runs doc-reader once the design is settled.
 import { existsSync } from "node:fs";
-import { LINE_REF, PLACEHOLDER, READER_TEST, abs, featureArg, findVague, parseACs, parseRuleIds, read, reporter, section, splitAppendix, tableRows } from "../../../scripts/lib.mjs";
+import { LINE_REF, PLACEHOLDER, abs, featureArg, findVague, parseACs, parseRuleIds, read, reporter, section, splitAppendix, tableRows } from "../../../scripts/lib.mjs";
 
 const feature = featureArg("node .claude/skills/tech-design/scripts/check-tech-design.mjs <feature> [--final]");
 const final = process.argv.includes("--final");
@@ -138,15 +138,14 @@ const lineRefs = doc.match(LINE_REF) ?? [];
 r.check(!lineRefs.length, "no line-number references", `line references (use path + name instead): ${lineRefs.join(", ")}`);
 const vague = findVague(top);
 r.check(!vague.length, "no vague words above the appendix", `vague words: ${vague.join(", ")}. Say what exactly`);
-// The reader-test and claims-verified lines keep their placeholders until those passes; --final checks them below.
+// The reader-test and claims-verified lines keep their placeholders until those passes; --final checks the claims line below.
 const placeholders = top.replace(/^> (Reader test|Claims verified):.*$/gm, "").match(PLACEHOLDER) ?? [];
 r.check(!placeholders.length, "no template placeholders left", `template placeholders still in the doc: ${[...new Set(placeholders)].slice(0, 3).join(", ")}`);
 const shortLines = (section(doc, "In short") ?? "").trim().split("\n").filter(Boolean).length;
 if (shortLines > 6) r.warn(`"In short" is ${shortLines} lines; aim for 3–5`);
 
-// 11. Reader test and claim verification recorded on top (final pass only).
+// 11. Claim verification recorded on top (final pass only). The reader test is the person's call, so not checked.
 if (final) {
-  r.check(READER_TEST.test(top), "reader-test line on top", `no "> Reader test: <n>/<n> …" line with real numbers under the title: run the doc-reader pass and record it`);
   r.check(CLAIMS_VERIFIED.test(top), "claims-verified line on top", `no "> Claims verified: <n>/<n> confirmed …" line with real numbers under the title: run the claim-verifier pass and record it`);
 }
 
