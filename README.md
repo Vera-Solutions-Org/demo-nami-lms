@@ -47,6 +47,6 @@ npm run test:e2e          # browser tests: starts its own in-memory Postgres + a
 | `CLAUDE.md`, `steering/`, `REVIEW.md` | What Claude needs that the code can't say; `steering/README.md` is the index |
 | `.claude/` | The Build path: skills (`/tech-design`, `/plan-tasks`, `/build-feature`, `/review-code`, `/view-doc`), subagents, hooks, settings, check scripts |
 | `specs/<feature>/` | One folder per feature: one-pager, acceptance criteria, then what the skills write |
-| `evals/code-reviewer/` | Does the reviewer still catch planted bugs? `npm run eval:reviewer` (costs tokens) |
+| `evals/` | Do the skills still do their job? `code-reviewer/`: catches planted bugs (`npm run eval:reviewer`); `tech-design/`: asks about planted spec gaps instead of deciding them (`npm run eval:design`); `plan-tasks/`: small, ordered tasks that cover every AC (`npm run eval:tasks`). Each costs tokens; `npm run test:evals` checks the graders for free |
 
 Harness checks: `npm run check:harness` (steering index, headers, rule IDs, no line numbers) and `npm run test:hooks` (piped-JSON cases for every hook); `npm run verify` runs both plus `npm test`. Needs Claude Code v2.1.332 or later.

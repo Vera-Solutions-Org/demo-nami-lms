@@ -70,7 +70,8 @@ const lineRefs = doc.match(LINE_REF) ?? [];
 r.check(!lineRefs.length, "no line-number references", `line references: ${lineRefs.join(", ")}`);
 const vague = findVague(doc);
 r.check(!vague.length, "no vague words", `vague words: ${vague.join(", ")}. Say what exactly`);
-const placeholders = doc.replace(READER_TEST, "").match(PLACEHOLDER) ?? [];
+// The reader-test line keeps its placeholder until the doc-reader pass; --final checks it below.
+const placeholders = doc.replace(/^> Reader test:.*$/m, "").match(PLACEHOLDER) ?? [];
 r.check(!placeholders.length, "no template placeholders left", `template placeholders still in the doc: ${[...new Set(placeholders)].slice(0, 3).join(", ")}`);
 if (final) r.check(READER_TEST.test(doc), "reader-test line on top", `no "> Reader test: <n>/<n> …" line with real numbers under the title: run the doc-reader pass and record it`);
 

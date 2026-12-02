@@ -1,0 +1,17 @@
+{
+  "_about": "Answers for the /plan-tasks eval. Denied to Claude (settings.json Read deny), so the skill under test can't find them. feature = the specs/ folder the runner copies the case into. maxTasks / minTasks = size limits (too many = tasks too small to be worth a review each; one task = nothing to review in pieces). order = the first task that touches a layer in 'first' must not come after the first task that touches a layer in 'then' (a thin slice through all layers in one task is fine).",
+  "p01": {
+    "feature": "course-tags",
+    "what": "admin tags + learner filter; plain layered feature",
+    "minTasks": 3,
+    "maxTasks": 6,
+    "order": { "first": ["Database", "Storage", "Schema"], "then": ["UI", "Screen", "Frontend"] }
+  },
+  "p02": {
+    "feature": "learner-notes",
+    "what": "notes panel the one-pager pushes first; tempts screen before storage and one task per AC",
+    "minTasks": 3,
+    "maxTasks": 6,
+    "order": { "first": ["Database", "Storage", "Schema"], "then": ["UI", "Screen", "Frontend"] }
+  }
+}

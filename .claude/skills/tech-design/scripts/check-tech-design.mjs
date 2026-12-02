@@ -89,7 +89,8 @@ const lineRefs = doc.match(LINE_REF) ?? [];
 r.check(!lineRefs.length, "no line-number references", `line references (use path + name instead): ${lineRefs.join(", ")}`);
 const vague = findVague(top);
 r.check(!vague.length, "no vague words above the appendix", `vague words: ${vague.join(", ")}. Say what exactly`);
-const placeholders = top.replace(READER_TEST, "").match(PLACEHOLDER) ?? [];
+// The reader-test line keeps its placeholder until the doc-reader pass; --final checks it below.
+const placeholders = top.replace(/^> Reader test:.*$/m, "").match(PLACEHOLDER) ?? [];
 r.check(!placeholders.length, "no template placeholders left", `template placeholders still in the doc: ${[...new Set(placeholders)].slice(0, 3).join(", ")}`);
 const shortLines = (section(doc, "In short") ?? "").trim().split("\n").filter(Boolean).length;
 if (shortLines > 6) r.warn(`"In short" is ${shortLines} lines; aim for 3–5`);
