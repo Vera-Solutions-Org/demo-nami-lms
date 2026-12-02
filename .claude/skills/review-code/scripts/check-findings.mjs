@@ -1,7 +1,7 @@
 // node .claude/skills/review-code/scripts/check-findings.mjs <feature> [--report <file>] [--diff <file>]
 // The verify step between the reviewer and the person: keeps a finding only if it cites a rule that exists in
 // REVIEW.md and a line this diff added or changed. Everything else is dropped, with the reason, on one line.
-// Defaults: report = specs/<feature>/review.md, diff = .claude/tmp/review-<feature>.diff
+// Defaults: report = specs/<feature>/review-findings.md, diff = .claude/tmp/review-<feature>.diff
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,7 @@ if (!feature || !/^[a-z0-9-]+$/.test(feature)) {
   console.error("Usage: check-findings.mjs <feature> [--report <file>] [--diff <file>]");
   process.exit(2);
 }
-const reportPath = path.resolve(ROOT, opt("--report", `specs/${feature}/review.md`));
+const reportPath = path.resolve(ROOT, opt("--report", `specs/${feature}/review-findings.md`));
 const diffPath = path.resolve(ROOT, opt("--diff", `.claude/tmp/review-${feature}.diff`));
 for (const p of [reportPath, diffPath, path.join(ROOT, "REVIEW.md")]) {
   if (!existsSync(p)) {

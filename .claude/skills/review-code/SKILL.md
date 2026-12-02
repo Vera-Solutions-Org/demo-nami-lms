@@ -6,7 +6,7 @@ disable-model-invocation: true
 ---
 # review-code
 
-Goal: a review a person can act on in about 5 minutes: verdict first, existing tests that changed, findings that each cite a rule and a changed line, the dropped ones on one line, and the person's decision on each finding recorded in `specs/$0/review.md`. This skill doesn't fix anything.
+Goal: a review a person can act on in about 5 minutes: verdict first, existing tests that changed, findings that each cite a rule and a changed line, the dropped ones on one line, and the person's decision on each finding recorded in `specs/$0/review-findings.md`. This skill doesn't fix anything.
 
 ## Standing rules (all session)
 - Find, then filter, in separate steps: the reviewer reports everything that breaks a rule; the verify script drops what isn't on a changed line or doesn't cite a real rule. Why: a reviewer told to "only report important things" follows it literally and leaves real bugs out.
@@ -20,7 +20,7 @@ Goal: a review a person can act on in about 5 minutes: verdict first, existing t
 <!-- Maintainers: scripts run by repo path, not ${CLAUDE_SKILL_DIR}, so the allow rules in settings.json match and there's no prompt. -->
 1. **Collect the diff:** `node .claude/skills/review-code/scripts/collect-diff.mjs $0 $1`. The base is the commit on `state.md`'s Branch line (where `/build-feature` started the branch), or `$1` if given, else `main`. It writes the diff to `.claude/tmp/review-$0.diff` and prints the changed files and any existing tests that changed. If there's nothing to review, stop. If it notes uncommitted changes, tell the person they aren't in the review. If it warns that `REVIEW.md` changed, show that first.
 2. **Start `code-reviewer`.** Its task message contains: the feature name `$0`, the diff path and its line count, the changed-file list from step 1, and **the full text of REVIEW.md as printed above, copied verbatim** (that's its rubric; a summary would drift). Wait for its report.
-3. **Save the report** verbatim to `specs/$0/review.md`, laid out as `${CLAUDE_SKILL_DIR}/template.md`.
+3. **Save the report** verbatim to `specs/$0/review-findings.md`, laid out as `${CLAUDE_SKILL_DIR}/template.md`.
 4. **Verify:** `node .claude/skills/review-code/scripts/check-findings.mjs $0`. Paste its output under `## Verification`.
 5. **Show the person**, in this order: the verdict; existing tests changed or deleted; the kept findings as a table (`file:line` · rule · what's wrong · severity · fix), must fix first; one line "Dropped: N (why)"; the Unsure list.
 6. **Ask for a decision on each kept finding:** accept (fix it), revise (fix it differently: say how), reject (wrong or not worth it: say why), escalate (needs someone else). Record them in the Decisions table and the `Accepted: <n> of <m>` line. Why record it: the accept rate tells you over time whether the reviewer earns its place.
