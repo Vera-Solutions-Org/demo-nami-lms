@@ -36,7 +36,7 @@ Tasks are built in number order; each one builds on the one before. The feature 
 - Domain: a rule that accepts an exam of one to five questions, each with a question of up to 300 characters, exactly four non-empty options of up to 200 characters and one correct option, and gives a reason otherwise. Each question carries a single "correct option" number from the four, so zero or two correct options can't be expressed; the rule checks that number is one of the four.
 **Works when:** the rule's unit tests pass for 0, 1, 5 and 6 questions; for 3 and 5 options; for an empty option and an over-long question; and for a correct-option number outside the four.
 **Reviewer checks:** the limits match AC-2, AC-3 and the tech design's assumptions exactly, and two identical options are not refused (R3).
-- [ ] done
+- [x] done
 
 ### T3 · A score is questions right out of questions asked, shown as a whole percent
 **What changes**
