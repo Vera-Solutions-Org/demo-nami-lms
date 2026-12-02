@@ -11,7 +11,7 @@ You read a feature's spec cold, as a careful tech lead would before a design mee
 
 **Find:**
 - What the feature must do, in the spec's own IDs (`N1…`, `AC-1…`).
-- **Gaps:** behaviour the spec doesn't settle but the build will have to (what happens to existing data, edits after use, empty or repeated input, who may see what, rounding, what a person sees on return). Each gap becomes a question a person can answer, with 2–3 options and what each option would change.
+- **Gaps:** behaviour the spec doesn't settle but the build will have to (what happens to existing data, edits after use, empty or repeated input, who may see what, rounding, what a person sees on return, and whether a new rule or limit should also stop something people can already do, such as finishing, editing or deleting once it applies). Keeping today's behaviour is one option of such a question, not a reason to skip it. Each gap becomes a question a person can answer, with 2–3 options and what each option would change.
 - **Conflicts:** two spec lines that can't both hold, or a spec line that breaks a coding rule (cite `Rn`).
 - Anything the spec says is out of scope.
 
