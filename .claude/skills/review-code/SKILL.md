@@ -1,0 +1,35 @@
+---
+name: review-code
+description: Reviews a feature branch with a fresh-eyes reviewer against REVIEW.md, then verifies every finding (real rule, changed line), shows a ranked, capped table and records the person's accept / revise / reject / escalate on each. Use after /build-feature, or when someone says "review the code", "review [feature]", "/review-code [feature]".
+argument-hint: [feature] [base branch, default main]
+disable-model-invocation: true
+---
+# review-code
+
+Goal: a review a person can act on in about 5 minutes: verdict first, existing tests that changed, findings that each cite a rule and a changed line, the dropped ones on one line, and the person's decision on each finding recorded in `specs/$0/review.md`. This skill doesn't fix anything.
+
+## Standing rules (all session)
+- Find, then filter, in separate steps: the reviewer reports everything that breaks a rule; the verify script drops what isn't on a changed line or doesn't cite a real rule. Why: a reviewer told to "only report important things" misses real bugs on newer models.
+- The person decides each finding. Don't argue a finding away, and don't fix it here.
+- An empty findings table is a good result. Say so plainly.
+
+## 1. Context (loaded for you)
+!`node .claude/scripts/print.mjs REVIEW.md specs/$0/state.md`
+
+## 2. Steps
+1. **Collect the diff:** `node .claude/skills/review-code/scripts/collect-diff.mjs $0 $1` (base defaults to `main`). It writes the diff to `.claude/tmp/review-$0.diff` and prints the changed files and any existing tests that changed. If there's nothing to review, stop. If it notes uncommitted changes, tell the person they aren't in the review.
+2. **Start `code-reviewer`.** Its task message contains: the feature name `$0`, the diff path, the changed-file list from step 1, and **the full text of REVIEW.md as printed above, copied verbatim** (that's its rubric; a summary would drift). Wait for its report.
+3. **Save the report** verbatim to `specs/$0/review.md` under `## Reviewer report`, with a header line: base, head, date, "code-reviewer".
+4. **Verify:** `node .claude/skills/review-code/scripts/check-findings.mjs $0`. Paste its output under `## Verification`.
+5. **Show the person**, in this order: the verdict; existing tests changed or deleted; the kept findings as a table (`file:line` · rule · what's wrong · severity · fix), must fix first; one line "Dropped: N (why)"; the Unsure list.
+6. **Ask for a decision on each kept finding:** accept (fix it), revise (fix it differently: say how), reject (wrong or not worth it: say why), escalate (needs someone else). Record them in a `## Decisions` table in `specs/$0/review.md`, then a line `Accepted: <n> of <m>`. Why record it: the accept rate tells you over time whether the reviewer earns its place.
+7. **Update `state.md`:** Phase "Review", Next: accepted fixes as new tasks (`/build-feature $0` after adding them to `tasks.md`), or ready to open a PR.
+
+## Gotchas
+- The reviewer can't see this conversation, and that's the point: don't add your own view of the code to its task message.
+- A finding on code this diff didn't touch is dropped as pre-existing even if it's a real bug. Note it for a separate ticket; it doesn't belong in this review.
+- To compare with Anthropic's built-in reviewer on the same rules, run `/code-review`; it reads `REVIEW.md` too.
+
+## Never
+- Edit code in this skill. Why: fixes are their own small task, reviewed like any other.
+- Change `REVIEW.md` to make a finding go away. Why: the rubric is the judge; it changes in its own reviewed PR (edits are denied by settings).
