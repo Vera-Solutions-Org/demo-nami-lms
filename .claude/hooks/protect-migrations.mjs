@@ -1,6 +1,6 @@
 // PreToolUse (Edit|Write|MultiEdit): never edit a migration that is already committed (R12).
 // Committed stands in for "applied": it may already have run on a database, and it won't run again.
-// Edits made through the shell skip this hook; the reviewer's R12 check and CI are the backstop.
+// Edits made through the shell skip this hook; the reviewer's R12 check is the backstop (add CI when the repo has it).
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { block, projectDir, readInput } from "./lib.mjs";
