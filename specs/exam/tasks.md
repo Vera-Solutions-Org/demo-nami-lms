@@ -126,7 +126,7 @@ Tasks are built in this order; each needs the ones before it. PR 1 is the exam's
 ### T12 · The phone screenshot run takes the exam again and keeps its course-complete shot (review finding 1)
 **What changes**
 - Tests: the phone run of the screenshot spec no longer skips the end of the course when it ends with an exam. It answers the exam, submits, waits for the course-complete screen and takes its course-complete shot again, as it did before T5. The skip added in T5 goes.
-**Works when:** `npm run test:e2e` passes and the phone run saves the course-complete shot again, showing the score (AC-5 · The exam is the final screen, AC-7 · The learner sees their score).
+**Works when:** the browser tests pass and the phone run saves the course-complete shot again, showing the score (AC-5 · The exam is the final screen, AC-7 · The learner sees their score).
 **Reviewer checks:** the phone run's coverage is back to what it was before T5, plus the exam (test rule T3); nothing else in the spec changes.
 - [ ] done
 
