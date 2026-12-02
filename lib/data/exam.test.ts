@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { sql } from "@/lib/db";
 import type { ExamInput, QuestionInput } from "@/lib/domain/exam";
-import { createCourse, getCourseForAdmin, getExamForAdmin, saveExam } from "./courses";
+import { addPage, createCourse, getCourseForAdmin, getExamForAdmin, saveExam, setCourseStatus } from "./courses";
+import { completeCourse } from "./learning";
 
 // Data tests for a course's exam, against a fresh, empty database: each test makes its own people
 // and courses (T4). Helpers copied from learning.test.ts.
@@ -108,5 +109,27 @@ describe("saveExam and getExamForAdmin", () => {
       reason: "Question 1 needs exactly one correct answer.",
     });
     expect(await storedQuestionCount(id)).toBe(0);
+  });
+});
+
+describe("completeCourse on a course with an exam", () => {
+  it("AC-5 · refuses the old Complete button on a Live course with an exam, and records nothing", async () => {
+    const id = await draftCourse("Exam can't be skipped");
+    await addPage(id, { header: "Only page", bodyHtml: "<p>Hello</p>" });
+    expect((await setCourseStatus(id, "live")).ok).toBe(true);
+    expect(await saveExam(id, { questions: [question("Is this skippable?", ["No", "Yes", "Maybe", "Later"], 0)] })).toEqual({
+      ok: true,
+    });
+    const [{ slug }] = await sql<{ slug: string }[]>`select slug from courses where id = ${id}`;
+    const learner = await person("learner");
+
+    expect(await completeCourse(slug, learner)).toEqual({
+      ok: false,
+      reason: "This course now ends with an exam. Reload to take it.",
+    });
+
+    const [{ count }] = await sql<{ count: number }[]>`
+      select count(*)::int as count from course_completions where course_id = ${id} and learner_id = ${learner}`;
+    expect(count).toBe(0);
   });
 });

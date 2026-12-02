@@ -12,3 +12,4 @@
 | T2 | AC-1 | AC-1 · saving again replaces the course's exam | stub stored nothing; read back `[]`, expected `["New question?"]` | 2026-12-02 |
 | T2 | AC-2 | AC-2 · refuses an exam with no questions or six questions, and stores nothing | `saveExam` stub returned `{ ok: true }` for no questions, expected the "at least one question" refusal | 2026-12-02 |
 | T2 | AC-3 | AC-3 · refuses a question with three answers or two correct answers, and stores nothing | `saveExam` stub returned `{ ok: true }` for three answers, expected "needs exactly 4 answers" | 2026-12-02 |
+| T3 | AC-5 | AC-5 · refuses the old Complete button on a Live course with an exam, and records nothing | `completeCourse` returned `true` (and recorded a completion) for a Live course with an exam, expected the "now ends with an exam" refusal | 2026-12-02 |

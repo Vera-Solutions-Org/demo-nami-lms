@@ -12,5 +12,6 @@ export async function completeCourseAction(slug: string): Promise<{ ok: false; m
   if (!parsed.success) return { ok: false, message: "That course doesn't exist." };
   const done = await completeCourse(parsed.data, learner.id);
   if (!done) return { ok: false, message: "This course is no longer available." };
+  if (done !== true) return { ok: false, message: done.reason };
   redirect(`/learn/courses/${parsed.data}/done`);
 }

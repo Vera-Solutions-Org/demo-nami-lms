@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { CheckCircle2, Flag, Loader2 } from "lucide-react";
 import { completeCourseAction } from "@/app/learn/actions";
@@ -14,6 +14,7 @@ import { formatDate } from "@/lib/format";
  */
 export function FinishStep({ slug, completedAt }: { slug: string; completedAt: string | null }) {
   const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
 
   if (completedAt) {
     return (
@@ -31,9 +32,13 @@ export function FinishStep({ slug, completedAt }: { slug: string; completedAt: s
   }
 
   function complete() {
+    setError(null);
     startTransition(async () => {
       const result = await completeCourseAction(slug);
-      if (result && !result.ok) toast.error(result.message);
+      if (result && !result.ok) {
+        setError(result.message);
+        toast.error(result.message);
+      }
     });
   }
 
@@ -45,6 +50,11 @@ export function FinishStep({ slug, completedAt }: { slug: string; completedAt: s
       <div className="flex-1">
         <p className="font-medium">You&apos;ve reached the end of the course.</p>
         <p className="text-sm text-muted-foreground">Mark it complete to record it on your learning record.</p>
+        {error && (
+          <p role="alert" className="mt-2 text-sm font-medium text-destructive">
+            {error}
+          </p>
+        )}
       </div>
       <Button size="lg" className="h-10 px-5" onClick={complete} disabled={pending}>
         {pending ? <Loader2 className="animate-spin" /> : <CheckCircle2 />} Complete course

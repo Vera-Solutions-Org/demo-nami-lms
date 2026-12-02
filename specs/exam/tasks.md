@@ -43,7 +43,7 @@ Tasks are built in this order; each needs the ones before it. PR 1 is the exam's
 - UI, learner: the "Complete course" button shows that reason on the step instead of moving on. The completion now answers with a reason instead of only yes or no, so the button has to show it; this is the smallest change that does.
 **Works when:** a data test calls the old completion on a Live course with an exam and gets the refusal with no completion recorded; the existing data and browser tests for completing a course without an exam still pass.
 **Reviewer checks:** the exam check is inside the same transaction and lock as today's Live check, so it can't be raced (R5, R2). The message on the button is checked by hand, because it only shows if an admin adds an exam while the learner is on the last page, which no browser test sets up: open a seeded Live course's last page as a learner, save an exam on it in another window as the admin (once T4 exists, or with the data function before), then click "Complete course". This is the riskiest task: the old path is the one existing way around the exam.
-- [ ] done
+- [x] done
 
 ### T4 · Admin writes a course's exam on its own page, reached from the course's edit page
 **What changes**
