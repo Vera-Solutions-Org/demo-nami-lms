@@ -28,6 +28,51 @@ async function liveCourse(title: string) {
   return { id, slug };
 }
 
+describe("getLiveCourse and the exam", () => {
+  it("AC-5 · reads a Live course's exam in order, without the correct answers", async () => {
+    const course = await liveCourse("Exam for learners");
+    await saveExam(course.id, [
+      { prompt: "First question", options: ["A1", "B1", "C1", "D1"], correctOption: 3 },
+      { prompt: "Second question", options: ["A2", "B2", "C2", "D2"], correctOption: 1 },
+    ]);
+    const learner = await person("learner");
+
+    const read = await getLiveCourse(course.slug, learner);
+
+    expect(read?.exam.map((q) => [q.position, q.prompt, q.options])).toEqual([
+      [1, "First question", ["A1", "B1", "C1", "D1"]],
+      [2, "Second question", ["A2", "B2", "C2", "D2"]],
+    ]);
+    for (const q of read?.exam ?? []) expect(Object.keys(q).sort()).toEqual(["id", "options", "position", "prompt"]);
+  });
+
+  it("AC-5 · reads an empty exam for a Live course without one", async () => {
+    const admin = await person("admin");
+    const id = await createCourse({ title: "Live before the exam feature", summary: "", createdBy: admin });
+    await addPage(id, { header: "Only page", bodyHtml: "<p>Hello</p>" });
+    // Live before this feature (R6 recorded exception): set in SQL, as the seed does.
+    await sql`update courses set status = 'live' where id = ${id}`;
+    const [{ slug }] = await sql<{ slug: string }[]>`select slug from courses where id = ${id}`;
+    const learner = await person("learner");
+
+    const read = await getLiveCourse(slug, learner);
+    expect(read?.exam).toEqual([]);
+    expect(read?.examCorrect).toBeNull();
+  });
+
+  it("AC-7 · reads the learner's questions right and asked from their completion", async () => {
+    const course = await liveCourse("Exam score read");
+    const learner = await person("learner");
+    // Written by the test: submitting an exam comes in T8.
+    await sql`
+      insert into course_completions (course_id, learner_id, exam_correct, exam_total)
+      values (${course.id}, ${learner}, 2, 3)`;
+
+    const read = await getLiveCourse(course.slug, learner);
+    expect([read?.examCorrect, read?.examTotal]).toEqual([2, 3]);
+  });
+});
+
 describe("completeCourse", () => {
   it("records one completion even when called twice (R9)", async () => {
     const course = await liveCourse("Completion twice");

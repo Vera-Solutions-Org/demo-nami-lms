@@ -16,6 +16,9 @@ export type CatalogueCourse = {
 
 export type LearnerPage = { position: number; header: string; bodyHtml: string };
 
+/** An exam question as a learner may see it: never the correct option (R8). */
+export type LearnerExamQuestion = { id: number; position: number; prompt: string; options: string[] };
+
 export type LearnerCourse = {
   id: number;
   slug: string;
@@ -23,6 +26,11 @@ export type LearnerCourse = {
   summary: string;
   completedAt: Date | null;
   pages: LearnerPage[];
+  /** Empty when the course has no exam. */
+  exam: LearnerExamQuestion[];
+  /** Questions right and asked from the learner's completion; null when not completed, or completed with the Complete button. */
+  examCorrect: number | null;
+  examTotal: number | null;
 };
 
 export async function listLiveCourses(learnerId: number): Promise<CatalogueCourse[]> {
@@ -40,8 +48,9 @@ export async function listLiveCourses(learnerId: number): Promise<CatalogueCours
 /** A Live course with all its pages, or null if it doesn't exist or isn't Live. */
 export async function getLiveCourse(slug: string, learnerId: number): Promise<LearnerCourse | null> {
   await connection();
-  const [course] = await sql<Omit<LearnerCourse, "pages">[]>`
-    select c.id, c.slug, c.title, c.summary, cc.completed_at as "completedAt"
+  const [course] = await sql<Omit<LearnerCourse, "pages" | "exam">[]>`
+    select c.id, c.slug, c.title, c.summary, cc.completed_at as "completedAt",
+           cc.exam_correct as "examCorrect", cc.exam_total as "examTotal"
     from courses c
     left join course_completions cc on cc.course_id = c.id and cc.learner_id = ${learnerId}
     where c.slug = ${slug} and c.status = 'live'`;
@@ -49,7 +58,11 @@ export async function getLiveCourse(slug: string, learnerId: number): Promise<Le
   const pages = await sql<LearnerPage[]>`
     select position, header, body_html as "bodyHtml"
     from course_pages where course_id = ${course.id} order by position`;
-  return { ...course, pages };
+  // The correct option is never selected here, so it can't reach the learner's browser (R8).
+  const exam = await sql<LearnerExamQuestion[]>`
+    select id, position, prompt, options
+    from exam_questions where course_id = ${course.id} order by position`;
+  return { ...course, pages, exam };
 }
 
 /**

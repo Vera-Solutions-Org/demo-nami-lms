@@ -78,7 +78,7 @@ Tasks are built in number order; each one builds on the one before. The feature 
 **Works when:** the data tests show a Live course's exam read back in order with no correct-answer field on any question; a course without an exam read back with an empty exam; a learner whose completion holds 2 of 3 (written by the test, since submitting comes in T8) read back with 2 and 3; and a Draft course still not found.
 **Reviewer checks:** the correct option is left out in the query itself, so it can never reach the learner's browser (R8, R7).
 **Needs a person:** this decides what learners can see; the reviewer confirms no correct-option field is among the fields the read returns.
-- [ ] done
+- [x] done
 
 ### T8 · Submitting an exam scores it on the server and records the completion once
 **What changes**
