@@ -100,6 +100,18 @@ test.describe("learner exam", () => {
 
     await expect(page.getByText("Course complete", { exact: true })).toBeVisible();
     await expect(page.getByTestId("exam-score")).toHaveText("Your score: 50%");
+    const donePage = page.url();
+
+    // AC-8 · No retakes: coming back, the last page shows the completed state, not the exam (T11)
+    await page.getByRole("link", { name: "Back to my courses" }).click();
+    await page.getByRole("link", { name: /Pantry Safety Check/ }).click();
+    await expect(page.getByTestId("page-counter")).toHaveText("Page 1 of 1");
+    await expect(page.getByText(/You completed this course on/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Submit" })).toHaveCount(0);
+    await expect(page.getByTestId("page-counter")).not.toHaveText("Exam");
+    await page.goto(donePage);
+    await expect(page.getByTestId("exam-score")).toHaveText("Your score: 50%");
 
     // Leave the shared database as lms.spec.ts expects it: only the seeded courses are Live
     await switchPersona(page);

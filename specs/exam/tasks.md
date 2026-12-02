@@ -119,7 +119,7 @@ Tasks are built in this order; each needs the ones before it. PR 1 is the exam's
 - UI, learner: a learner who has completed a course with an exam sees the completed state on the last step, not the exam, and the course-complete screen shows the same score each time.
 **Works when:** the T10 browser test goes on (same PR): the learner opens the course again, reads to the last page and sees no exam and no Submit button, and the course-complete screen still shows "Your score: 50%" (AC-8 · No retakes).
 **Reviewer checks:** this screen only hides the exam; "no retakes" itself is proven by T9's data test, where a second submit keeps the first score (R5).
-- [ ] done
+- [x] done
 
 ---
 ## Notes

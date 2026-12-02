@@ -31,7 +31,9 @@ export function CourseReader({ course }: { course: ReaderCourse }) {
   // The exam is a step after the last page (AC-5); `current` stays on the last page meanwhile.
   const [onExam, setOnExam] = useState(false);
   const nav = pageNav(current, course.pages.length);
-  const hasExam = course.exam.length > 0;
+  // A learner who has completed comes back to the completed state, never to the exam (AC-8).
+  // This only hides it: `submitExam` keeps the first score on a second submit (R5).
+  const hasExam = course.exam.length > 0 && !course.completedAt;
   const theme = courseTheme(course.id);
   const Icon = theme.icon;
 
