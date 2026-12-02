@@ -35,7 +35,7 @@ r.check(!noBlock.length && !notInPlan.length, "every planned task has a block, a
 
 // 2. Each block has its fields and one checkbox.
 for (const b of blocks) {
-  const missing = ["**What changes**", "**Works when:**", "**Reviewer checks:**"].filter((f) => !b.body.includes(f));
+  const missing = ["**Tech:**", "**What changes**", "**Works when:**", "**Reviewer checks:**"].filter((f) => !b.body.includes(f));
   const boxes = (b.body.match(/^- \[( |x)\] done\s*$/gm) ?? []).length;
   if (missing.length) r.fail(`${b.id}: missing ${missing.join(", ")}`);
   if (boxes !== 1) r.fail(`${b.id}: needs exactly one "- [ ] done" checkbox (found ${boxes})`);
@@ -43,8 +43,25 @@ for (const b of blocks) {
   // 3. Readable by a person: layers and visible effects, no paths or code names (the build step finds the files).
   const codey = b.body.match(/`[^`]+`|\b(?:app|lib|components|db|e2e|specs|steering)\/[\w./[\]-]+|\b[\w-]+\.(?:tsx?|mjs|sql)\b/g);
   if (codey) r.fail(`${b.id}: file paths or code names in the task block (${[...new Set(codey)].slice(0, 3).join(", ")}). Name the layer and the visible effect instead`);
+  // 3b. The Tech line: keywords for the developer, kinds of change only. camelCase / PascalCase words or "name()" are code names.
+  const tech = /^\*\*Tech:\*\*(.*)$/m.exec(b.body)?.[1].trim() ?? null;
+  if (tech !== null && !tech) r.fail(`${b.id}: the Tech line is empty. List the kinds of change (e.g. new table + migration · server action · data test)`);
+  const names = tech?.match(/\b[a-z]+[A-Z]\w*|\b[A-Z][a-z]+[A-Z]\w*|\b\w+\(\)/g);
+  if (names) r.fail(`${b.id}: code names in the Tech line (${[...new Set(names)].slice(0, 3).join(", ")}). Say the kind of change ("server action"), not its name`);
 }
-if (blocks.length) r.ok(`${blocks.length} task block(s) checked for fields, checkbox and plain wording`);
+if (blocks.length) r.ok(`${blocks.length} task block(s) checked for fields, checkbox, Tech line and plain wording`);
+
+// 3c. Size: every plan row says S, M or L; an L must be split, or say why it can't be.
+const sizeHeader = (section(doc, "Plan at a glance") ?? "").split("\n").find((l) => /^\|\s*#\s*\|/.test(l)) ?? "";
+const sizeCol = sizeHeader.split("|").slice(1, -1).map((c) => c.trim().toLowerCase()).indexOf("size");
+if (sizeCol < 0) r.fail(`the plan table has no Size column (S / M / L, e.g. "M · ~4 files, ~150 lines")`);
+else {
+  const noSize = plan.filter((row) => /^T\d+$/.test(row[0]) && !/^[SML]\b/.test(row[sizeCol] ?? "")).map((row) => row[0]);
+  r.check(!noSize.length, "every task has a size (S / M / L)", `no S / M / L size for: ${noSize.join(", ")}`);
+  const large = plan.filter((row) => /^T\d+$/.test(row[0]) && /^L\b/.test(row[sizeCol] ?? "")).map((row) => row[0]);
+  const unexplained = large.filter((id) => !blocks.find((b) => b.id === id)?.body.includes("**Can't split:**"));
+  r.check(!unexplained.length, "no Size L task left unsplit without a reason", `Size L (over ~200 lines): ${unexplained.join(", ")}. Split by layer into parts of the same behaviour, each with its test, or add "**Can't split:** <why>"`);
+}
 
 // 4. Coverage: every live AC has a task; every cited AC exists.
 const covers = new Map(plan.map((row) => [row[0], row[2] ?? ""]));

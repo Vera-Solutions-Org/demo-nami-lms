@@ -10,8 +10,9 @@ Goal: `specs/$0/tasks.md`: an ordered list of small tasks, each one behaviour a 
 
 ## Standing rules (all session)
 - Plan only: no code, tests or migrations. Why: the person approves the plan before the build starts.
-- Small tasks are for the person reading the diff, not for Claude: one behaviour each, about one layer's worth of change plus its test.
-- Task blocks name the layer and the visible effect ("Backend: save the rating, refusing learners who haven't finished"), never file paths or code names. Why: the build step finds the files; the plan stays readable and doesn't go stale.
+- Small tasks are for the person reading the diff, not for Claude: **one behaviour each, touching as many layers and files as that behaviour needs**, plus its test. Why: splitting one behaviour across tasks leaves half-built states nobody can check.
+- **Too big → split, even when it's one behaviour.** If a task's estimated diff is over about 200 changed lines (Size L), split it by layer into parts of the same behaviour (e.g. "Database: one rating per learner", then "Server: save it only after they finish"), each with its own test. Why: past ~200 lines a reviewer stops reading and starts skimming. If it truly can't be split, add `**Can't split:** <why>` to the block.
+- Two audiences in each block. The **title, What changes, Works when** stay in plain words for a functional reader: name the layer and the visible effect ("Backend: save the rating, refusing learners who haven't finished"). The **Tech** line gives the developer the technical keywords: what kind of change it is (new table + migration · unique constraint · transaction · server action · validation rule · client component · form · route · permission check · index · seed change · unit / data / browser test). **Never** file paths, class, function or component names, anywhere in the block. Why: the build step finds the files; names go stale and turn the plan into code nobody approved.
 - Cite `AC-n · title` and `Rn`; never copy Given/When/Then text into tasks. Why: a copy drifts when the AC changes.
 
 ## 1. Context (loaded for you)
@@ -24,9 +25,9 @@ If `state.md`'s Phase isn't "Tech design approved" (or "Tasks drafted", when rev
 ## 2. Steps
 1. **Write** `specs/$0/tasks.md` from `${CLAUDE_SKILL_DIR}/template.md`, with `${CLAUDE_SKILL_DIR}/references/example-tasks.md` as the one worked example (a different feature: take the shape only).
    - **Order** so the app works after every task: storage → rules → server → screens, or a thin slice through all layers for one behaviour at a time when that reads better.
-   - **Every task** fills every field of the template's task block.
+   - **Every task** fills every field of the template's task block, and its row gets a **Size**: `S` (up to ~80 changed lines), `M` (~80–200) or `L` (over ~200), with a rough count, e.g. `M · ~4 files, ~150 lines` (code and tests together). Split every L (standing rules).
    - **Every task must be provable by a test at its end**, of a kind from `.claude/rules/tests.md`. A task whose behaviour can only be seen through a screen that a later task builds is in the wrong order, or should be one vertical slice.
-   - **Rule exceptions are tasks.** If the approved tech design accepts an exception to an `Rn` (or another steering change), add a steering task before the first task that relies on it: What changes `- Steering: record the exception to Rn in the coding rules (what it allows, why, until when)`, Covers `—`, no test, flagged `**Needs a person:**` (a lead approves the wording). It's the one task with no test. Why: the team rule changes in the same PR as the code, reviewed like any other change, and the build never stops waiting for someone to edit steering by hand.
+   - **Rule exceptions are tasks.** If the approved tech design accepts an exception to an `Rn` (or another steering change), add a steering task before the first task that relies on it: Tech `steering change (coding rules)`, What changes `- Steering: record the exception to Rn in the coding rules (what it allows, why, until when)`, Covers `—`, Size S, no test, flagged `**Needs a person:**` (a lead approves the wording). It's the one task with no test. Why: the team rule changes in the same PR as the code, reviewed like any other change, and the build never stops waiting for someone to edit steering by hand.
    - **Flag** a task that changes the database or decides who sees what with `**Needs a person:**` and why (a migration someone runs, a rule worth a second look).
    - **Group** tasks into PRs of about 400 changed lines or fewer.
 2. **Check** with `node .claude/skills/plan-tasks/scripts/check-tasks.mjs $0`. Fix and rerun until ✓. If it warns about more than ~10 tasks, ask the person whether to split the feature; never merge tasks to fit.
@@ -36,7 +37,8 @@ If `state.md`'s Phase isn't "Tech design approved" (or "Tasks drafted", when rev
 6. **Stop for the person.** Show the plan table, the PR grouping and the reader-test line. On approval, set `state.md` to Phase "Tasks approved" with who approved and the date, and Next to `/build-feature $0`.
 
 ## Gotchas
-- A task that "adds the table, the rules and the screen" is three tasks. If Works when needs "and", split it.
+- A task that "adds the table, the rules and the screen" for **two** behaviours is two tasks. If Works when needs "and", split it. One behaviour through three layers is one task, unless it's Size L.
+- "Server action" or "client component" in the Tech line is fine; the name of the action or component is not.
 - The tech design's Not doing list is binding: a task that sneaks one in fails review (REVIEW.md S1).
 - Browser tests depend on the seed (see `.claude/rules/tests.md`): if a task changes seeded behaviour, its What changes says so.
 

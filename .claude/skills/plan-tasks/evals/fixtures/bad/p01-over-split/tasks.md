@@ -5,21 +5,22 @@
 <!-- Bad on purpose: one task per tiny step, so a five-AC feature becomes eight reviews. Should FAIL on size. -->
 
 ## Plan at a glance
-| # | Task | Covers | PR | Risk |
-|---|---|---|---|---|
-| T1 | The list of four tags | AC-2 | 1 | low |
-| T2 | At most three tags per course | AC-2 | 1 | low |
-| T3 | A table for course tags | AC-1 | 1 | medium |
-| T4 | Save a tag | AC-1 | 2 | medium |
-| T5 | Remove a tag | AC-3 | 2 | low |
-| T6 | Admin tag picker | AC-1 | 2 | low |
-| T7 | Admin remove button | AC-3 | 3 | low |
-| T8 | Learner topic filter, Live only | AC-4, AC-5 | 3 | medium |
+| # | Task | Covers | PR | Risk | Size |
+|---|---|---|---|---|---|
+| T1 | The list of four tags | AC-2 | 1 | low | S · ~1 file, ~10 lines |
+| T2 | At most three tags per course | AC-2 | 1 | low | S · ~2 files, ~40 lines |
+| T3 | A table for course tags | AC-1 | 1 | medium | S · ~1 file, ~20 lines |
+| T4 | Save a tag | AC-1 | 2 | medium | S · ~2 files, ~70 lines |
+| T5 | Remove a tag | AC-3 | 2 | low | S · ~2 files, ~30 lines |
+| T6 | Admin tag picker | AC-1 | 2 | low | S · ~2 files, ~70 lines |
+| T7 | Admin remove button | AC-3 | 3 | low | S · ~1 file, ~30 lines |
+| T8 | Learner topic filter, Live only | AC-4, AC-5 | 3 | medium | M · ~4 files, ~130 lines |
 
 Each step is its own task so each diff is tiny.
 
 ---
 ### T1 · The list of four tags
+**Tech:** constant list · unit test
 **What changes**
 - Domain: the four allowed tags.
 **Works when:** the rule's test lists the four tags.
@@ -27,6 +28,7 @@ Each step is its own task so each diff is tiny.
 - [ ] done
 
 ### T2 · At most three tags per course
+**Tech:** validation rule · unit test
 **What changes**
 - Domain: a rule that refuses a fourth tag, with a reason.
 **Works when:** the rule's test refuses a fourth tag.
@@ -34,6 +36,7 @@ Each step is its own task so each diff is tiny.
 - [ ] done
 
 ### T3 · A table for course tags
+**Tech:** new table + migration
 **What changes**
 - Database: a table linking a course to its tags.
 **Works when:** the migration runs on a fresh database.
@@ -42,6 +45,7 @@ Each step is its own task so each diff is tiny.
 - [ ] done
 
 ### T4 · Save a tag
+**Tech:** row lock · transaction · data test
 **What changes**
 - Backend: add a tag in one transaction that locks the course and re-counts its tags.
 **Works when:** a data test adds a tag to a course.
@@ -49,6 +53,7 @@ Each step is its own task so each diff is tiny.
 - [ ] done
 
 ### T5 · Remove a tag
+**Tech:** transaction · data test
 **What changes**
 - Backend: remove a tag from a course.
 **Works when:** a data test removes a tag.
@@ -56,6 +61,7 @@ Each step is its own task so each diff is tiny.
 - [ ] done
 
 ### T6 · Admin tag picker
+**Tech:** server action · client component · browser test
 **What changes**
 - UI: a tag picker on the admin's course page.
 **Works when:** the admin adds a tag and sees it after a reload.
@@ -63,6 +69,7 @@ Each step is its own task so each diff is tiny.
 - [ ] done
 
 ### T7 · Admin remove button
+**Tech:** server action · browser test
 **What changes**
 - UI: a remove button per tag on the admin's course page.
 **Works when:** the admin removes a tag and it's gone after a reload.
@@ -70,6 +77,7 @@ Each step is its own task so each diff is tiny.
 - [ ] done
 
 ### T8 · Learner topic filter, Live only
+**Tech:** query filter · search parameter in the address bar · browser test
 **What changes**
 - Backend: the learner list takes an optional tag, keeping the Live filter.
 - UI: a topic filter above the learner's course list.
