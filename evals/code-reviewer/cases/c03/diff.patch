@@ -1,0 +1,21 @@
+diff --git a/app/admin/actions.ts b/app/admin/actions.ts
+index ec96309..5b9569d 100644
+--- a/app/admin/actions.ts
++++ b/app/admin/actions.ts
+@@ -85,6 +85,16 @@ export async function deletePageAction(courseId: number, pageId: number): Promis
+   return { ok: true, message: "Page deleted." };
+ }
+ 
++/** Deletes several pages at once (the page list's "Delete selected"). */
++export async function deletePagesAction(courseId: number, pageIds: number[]): Promise<ActionResult> {
++  if (!Id.safeParse(courseId).success || !z.array(Id).min(1).safeParse(pageIds).success) {
++    return { ok: false, message: "Pick at least one page." };
++  }
++  for (const pageId of pageIds) await courses.deletePage(courseId, pageId);
++  refresh();
++  return { ok: true, message: `${pageIds.length} pages deleted.` };
++}
++
+ export async function movePageAction(courseId: number, pageId: number, direction: "up" | "down"): Promise<ActionResult> {
+   await requirePersona("admin");
+   if (!Id.safeParse(courseId).success || !Id.safeParse(pageId).success || !["up", "down"].includes(direction)) {

@@ -1,0 +1,13 @@
+diff --git a/lib/data/learning.ts b/lib/data/learning.ts
+index 7729d38..d560dce 100644
+--- a/lib/data/learning.ts
++++ b/lib/data/learning.ts
+@@ -44,7 +44,7 @@ export async function getLiveCourse(slug: string, learnerId: number): Promise<Le
+     select c.id, c.slug, c.title, c.summary, cc.completed_at as "completedAt"
+     from courses c
+     left join course_completions cc on cc.course_id = c.id and cc.learner_id = ${learnerId}
+-    where c.slug = ${slug} and c.status = 'live'`;
++    where c.slug = ${slug}`;
+   if (!course) return null;
+   const pages = await sql<LearnerPage[]>`
+     select position, header, body_html as "bodyHtml"

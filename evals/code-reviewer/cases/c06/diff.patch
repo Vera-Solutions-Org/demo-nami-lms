@@ -1,0 +1,24 @@
+diff --git a/lib/data/learning.ts b/lib/data/learning.ts
+index 7729d38..95d3a3f 100644
+--- a/lib/data/learning.ts
++++ b/lib/data/learning.ts
+@@ -25,16 +25,16 @@ export type LearnerCourse = {
+   pages: LearnerPage[];
+ };
+ 
+-export async function listLiveCourses(learnerId: number): Promise<CatalogueCourse[]> {
++export async function listLiveCourses(learnerId: number, sort = "created_at"): Promise<CatalogueCourse[]> {
+   await connection();
+-  return sql<CatalogueCourse[]>`
++  return sql.unsafe(`
+     select c.id, c.slug, c.title, c.summary,
+            (select count(*)::int from course_pages p where p.course_id = c.id) as "pageCount",
+            cc.completed_at as "completedAt"
+     from courses c
+     left join course_completions cc on cc.course_id = c.id and cc.learner_id = ${learnerId}
+     where c.status = 'live'
+-    order by c.created_at`;
++    order by c.${sort}`) as Promise<CatalogueCourse[]>;
+ }
+ 
+ /** A Live course with all its pages, or null if it doesn't exist or isn't Live. */

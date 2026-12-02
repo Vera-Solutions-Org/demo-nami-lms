@@ -1,0 +1,22 @@
+diff --git a/app/learn/page.tsx b/app/learn/page.tsx
+index 1f281b1..abe59d3 100644
+--- a/app/learn/page.tsx
++++ b/app/learn/page.tsx
+@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
+ import { CourseCover } from "@/components/app/course-cover";
+ import { listLiveCourses, type CatalogueCourse } from "@/lib/data/learning";
+ import { formatDate, plural } from "@/lib/format";
++import { sql } from "@/lib/db";
+ import { requirePersona } from "@/lib/session";
+ 
+ export const metadata: Metadata = { title: "My courses" };
+@@ -11,7 +12,8 @@ export const metadata: Metadata = { title: "My courses" };
+ export default async function LearnerHome() {
+   const learner = await requirePersona("learner");
+   const courses = await listLiveCourses(learner.id);
+-  const done = courses.filter((c) => c.completedAt).length;
++  const [{ done }] = await sql<{ done: number }[]>`
++    select count(*)::int as done from course_completions where learner_id = ${learner.id}`;
+ 
+   return (
+     <div className="space-y-8">

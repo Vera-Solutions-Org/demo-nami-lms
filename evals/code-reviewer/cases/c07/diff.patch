@@ -1,0 +1,38 @@
+diff --git a/lib/domain/rich-text.test.ts b/lib/domain/rich-text.test.ts
+index 4ed8708..00cc54f 100644
+--- a/lib/domain/rich-text.test.ts
++++ b/lib/domain/rich-text.test.ts
+@@ -1,5 +1,17 @@
+ import { describe, expect, it } from "vitest";
+-import { isBlankRichText, sanitizeRichText } from "./rich-text";
++import { isBlankRichText, readingMinutes, sanitizeRichText } from "./rich-text";
++
++describe("readingMinutes", () => {
++  it("is 0 for a blank page and at least 1 otherwise", () => {
++    expect(readingMinutes("<p></p>")).toBe(0);
++    expect(readingMinutes("<p>Hello there</p>")).toBe(1);
++  });
++
++  it("counts words, not tags, at 200 a minute", () => {
++    const words = Array.from({ length: 600 }, () => "word").join(" ");
++    expect(readingMinutes(`<h2>Title</h2><p>${words}</p>`)).toBe(3);
++  });
++});
+ 
+ describe("sanitizeRichText", () => {
+   it("keeps the formatting the editor produces", () => {
+diff --git a/lib/domain/rich-text.ts b/lib/domain/rich-text.ts
+index 2918efd..37df1bb 100644
+--- a/lib/domain/rich-text.ts
++++ b/lib/domain/rich-text.ts
+@@ -20,3 +20,10 @@ export function isBlankRichText(html: string): boolean {
+   const text = sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} });
+   return text.replace(/&nbsp;|\s/g, "") === "";
+ }
++
++/** Whole minutes to read a page body at 200 words a minute; at least 1 for any non-blank page. */
++export function readingMinutes(html: string): number {
++  const text = sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} }).replace(/&nbsp;/g, " ");
++  const words = text.split(/\s+/).filter(Boolean).length;
++  return words === 0 ? 0 : Math.max(1, Math.round(words / 200));
++}

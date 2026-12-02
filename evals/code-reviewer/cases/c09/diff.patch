@@ -1,0 +1,10 @@
+diff --git a/db/migrations/002_course_minutes.sql b/db/migrations/002_course_minutes.sql
+new file mode 100644
+index 0000000..8d1f0c2
+--- /dev/null
++++ b/db/migrations/002_course_minutes.sql
+@@ -0,0 +1,4 @@
++-- 002_course_minutes.sql: how long a course takes, shown on the learner's course card.
++
++alter table courses add column estimated_minutes int not null default 10
++  check (estimated_minutes between 1 and 600);

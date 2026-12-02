@@ -1,0 +1,16 @@
+diff --git a/lib/data/courses.ts b/lib/data/courses.ts
+index b907e8f..6505e5e 100644
+--- a/lib/data/courses.ts
++++ b/lib/data/courses.ts
+@@ -111,7 +111,10 @@ export async function updatePage(courseId: number, pageId: number, input: { head
+   });
+ }
+ 
+-/** Deletes a page and renumbers the rest 1..N, so there are no gaps. */
++/**
++ * Deletes a page and renumbers the rest 1..N in the same transaction, so learners never see a gap
++ * in the page counter. Positions are only compacted, never reordered.
++ */
+ export async function deletePage(courseId: number, pageId: number): Promise<void> {
+   await sql.begin(async (tx) => {
+     await tx`delete from course_pages where id = ${pageId} and course_id = ${courseId}`;

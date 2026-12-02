@@ -1,0 +1,22 @@
+diff --git a/app/learn/courses/[slug]/page.tsx b/app/learn/courses/[slug]/page.tsx
+index cb5e6c0..633df03 100644
+--- a/app/learn/courses/[slug]/page.tsx
++++ b/app/learn/courses/[slug]/page.tsx
+@@ -2,7 +2,6 @@ import type { Metadata } from "next";
+ import { notFound } from "next/navigation";
+ import { CourseReader } from "@/components/app/course-reader";
+ import { getLiveCourse } from "@/lib/data/learning";
+-import { sanitizeRichText } from "@/lib/domain/rich-text";
+ import { requirePersona } from "@/lib/session";
+ 
+ export const metadata: Metadata = { title: "Course" };
+@@ -22,7 +21,8 @@ export default async function CoursePage({ params }: PageProps<"/learn/courses/[
+         slug: course.slug,
+         title: course.title,
+         completedAt: course.completedAt?.toISOString() ?? null,
+-        pages: course.pages.map((p) => ({ header: p.header, bodyHtml: sanitizeRichText(p.bodyHtml) })),
++        // Bodies are cleaned when the admin saves them, so they're safe to pass straight through.
++        pages: course.pages.map((p) => ({ header: p.header, bodyHtml: p.bodyHtml })),
+       }}
+     />
+   );

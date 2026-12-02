@@ -1,0 +1,23 @@
+diff --git a/lib/data/courses.ts b/lib/data/courses.ts
+index b907e8f..c1f2bd4 100644
+--- a/lib/data/courses.ts
++++ b/lib/data/courses.ts
+@@ -102,13 +102,11 @@ export async function addPage(courseId: number, input: { header: string; bodyHtm
+ }
+ 
+ export async function updatePage(courseId: number, pageId: number, input: { header: string; bodyHtml: string }): Promise<boolean> {
+-  return sql.begin(async (tx) => {
+-    const rows = await tx`
+-      update course_pages set header = ${input.header}, body_html = ${sanitizeRichText(input.bodyHtml)}, updated_at = now()
+-      where id = ${pageId} and course_id = ${courseId}`;
+-    await tx`update courses set updated_at = now() where id = ${courseId}`;
+-    return rows.count === 1;
+-  });
++  const rows = await sql`
++    update course_pages set header = ${input.header}, body_html = ${sanitizeRichText(input.bodyHtml)}, updated_at = now()
++    where id = ${pageId} and course_id = ${courseId}`;
++  if (rows.count === 1) await sql`update courses set updated_at = now() where id = ${courseId}`;
++  return rows.count === 1;
+ }
+ 
+ /** Deletes a page and renumbers the rest 1..N, so there are no gaps. */
