@@ -78,14 +78,14 @@
       "Read(.env)",
       "Read(.env.*)",
       "Read(!.env.example)",
-      "Read(./evals/**/expected.json)",
-      "Read(./evals/**/README.md)",
+      "Read(./.claude/skills/*/evals/**/expected.json)",
+      "Read(./.claude/skills/*/evals/**/README.md)",
       "Edit(./.claude/settings.json)",
       "Edit(./.claude/hooks/**)",
       "Edit(./.claude/scripts/**)",
       "Edit(./.claude/skills/*/scripts/**)",
       "Edit(./REVIEW.md)",
-      "Edit(./evals/**)"
+      "Edit(./.claude/skills/*/evals/**)"
     ]
   },
   "hooks": {

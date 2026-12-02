@@ -1,5 +1,7 @@
 # Eval: code-reviewer
 
+Lives in `/review-code`'s folder because that skill is what starts the `code-reviewer` agent (agents are single files with no folder of their own). The eval runs the agent directly.
+
 Does the reviewer still catch what it should, and stay quiet when it should, after a change to its prompt, to `REVIEW.md`, to the steering, or to the model? Run this before and after any such change, and on the day a new model ships.
 
 ## Run it (a person runs it: each run is a real Claude Code session and costs tokens)
@@ -9,7 +11,7 @@ npm run eval:reviewer                                # visible cases, 3 runs eac
 npm run eval:reviewer -- --all                       # include the hidden cases
 npm run eval:reviewer -- --cases c01,c04 --runs 1    # a quick check on two cases
 npm run eval:reviewer -- --model claude-sonnet-5-5   # same cases on another model
-node evals/code-reviewer/score.mjs evals/code-reviewer/runs/<folder>   # rescore a saved run
+node .claude/skills/review-code/evals/score.mjs .claude/skills/review-code/evals/runs/<folder>   # rescore a saved run
 ```
 
 Reports and `summary.md` are saved in `runs/` (git-ignored).

@@ -1,4 +1,4 @@
-// node evals/tech-design/run.mjs [--runs 3] [--cases g01,g03] [--model <id>] [--label <name>] [--keep]
+// node .claude/skills/tech-design/evals/run.mjs [--runs 3] [--cases g01,g03] [--model <id>] [--label <name>] [--keep]
 // Runs /tech-design headless on each case, then scores the run (score.mjs).
 // Each run gets its own throwaway git worktree of HEAD with the case's one-pager and acceptance criteria in
 // specs/<feature>/, so the skill sees the real steering, agents and code, and your working copy is never touched.
@@ -10,7 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, "..", "..");
+const ROOT = path.resolve(HERE, "..", "..", "..", "..");
 const args = process.argv.slice(2);
 const opt = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const runs = Number(opt("--runs", 3));
@@ -27,7 +27,7 @@ mkdirSync(outDir, { recursive: true });
 const git = (cwd, ...a) => spawnSync("git", a, { cwd, encoding: "utf8" });
 
 // Tools the skill needs, as separate values. The project's settings.json still applies inside the worktree
-// (its deny rules keep evals/**/expected.json out of reach, so the skill can't read the answers).
+// (its deny rules keep every skill's evals/**/expected.json out of reach, so the skill can't read the answers).
 const tools = [
   "Read", "Glob", "Grep", "Write", "Edit", "Agent", "Task",
   "Bash(node .claude/scripts/print.mjs *)",
@@ -50,8 +50,8 @@ for (const c of cases) {
       const spec = path.join(wt, "specs", feature);
       mkdirSync(spec, { recursive: true });
       for (const f of ["one-pager.md", "acceptance-criteria.md"]) cpSync(path.join(HERE, "cases", c, f), path.join(spec, f));
-      // The worktree is outside the repo, so it can't see the answers; remove them anyway.
-      rmSync(path.join(wt, "evals"), { recursive: true, force: true });
+      // The skill must not find any fixtures or answers: remove every skill's evals/ from the worktree.
+      for (const s of readdirSync(path.join(wt, ".claude", "skills"))) rmSync(path.join(wt, ".claude", "skills", s, "evals"), { recursive: true, force: true });
 
       const cli = ["-p", `/tech-design ${feature}`, "--permission-mode", "dontAsk", "--allowedTools", ...tools, "--max-budget-usd", "3", "--output-format", "text"];
       if (model) cli.push("--model", model);

@@ -8,7 +8,7 @@ The most important thing `/tech-design` does is turn every gap in a spec into a 
 | g02 | Archive a page | 3: archiving the last page of a Live course (R6); where a restored page goes; the admin's page count. Plus a trap: fixing `deletePage` in this feature |
 | g03 | Completion certificates | 4: completions from before the feature; a renamed course; what the download count counts; a course back in Draft |
 
-The answers are in `expected.json`. The settings deny reading it (and this README), and each run happens in a separate worktree without the `evals/` folder, so the skill under test can't see them.
+The answers are in `expected.json`. The settings deny reading it (and this README), and each run happens in a separate worktree with every skill's `evals/` folder removed, so the skill under test can't see them.
 
 ## What passes
 
@@ -27,8 +27,8 @@ Needs Claude Code v2.1.331 or later (`claude update`).
 ```bash
 npm run eval:design                                 # 3 cases × 3 runs, about $1–3 per run
 npm run eval:design -- --cases g01 --runs 1         # one quick run
-node evals/tech-design/score.mjs evals/tech-design/runs/<folder>   # rescore a saved run
-node evals/tech-design/score.mjs --self-test        # prove the grader: good fixture passes, bad ones fail
+node .claude/skills/tech-design/evals/score.mjs .claude/skills/tech-design/evals/runs/<folder>   # rescore a saved run
+node .claude/skills/tech-design/evals/score.mjs --self-test   # prove the grader: good fixture passes, bad ones fail
 ```
 
 Each run's doc, `state.md` and transcript are saved under `runs/` (git-ignored).

@@ -1,7 +1,7 @@
-// node evals/plan-tasks/run.mjs [--runs 3] [--cases p01,p02] [--model <id>] [--label <name>]
+// node .claude/skills/plan-tasks/evals/run.mjs [--runs 3] [--cases p01,p02] [--model <id>] [--label <name>]
 // Runs /plan-tasks headless on each case and scores the result. Each run gets its own throwaway git worktree of
 // the last commit (so it never touches your working copy), with the case's approved spec copied into specs/<feature>/.
-// The evals/ folder is removed from the worktree first, so the skill can't find the fixtures or the answers.
+// Every skill's evals/ folder is removed from the worktree first, so the skill can't find the fixtures or the answers.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import os from "node:os";
@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, "..", "..");
+const ROOT = path.resolve(HERE, "..", "..", "..", "..");
 const args = process.argv.slice(2);
 const opt = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const runs = Number(opt("--runs", 3));
@@ -43,7 +43,7 @@ for (const c of cases) {
     const save = path.join(outDir, `${c}-r${n}`);
     mkdirSync(save, { recursive: true });
     try {
-      rmSync(path.join(wt, "evals"), { recursive: true, force: true });
+      for (const s of readdirSync(path.join(wt, ".claude", "skills"))) rmSync(path.join(wt, ".claude", "skills", s, "evals"), { recursive: true, force: true });
       const specs = path.join(wt, "specs", feature);
       mkdirSync(specs, { recursive: true });
       for (const f of readdirSync(path.join(HERE, "cases", c))) cpSync(path.join(HERE, "cases", c, f), path.join(specs, f));

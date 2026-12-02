@@ -1,6 +1,6 @@
 ---
 name: view-doc
-description: Turns one spec document (tech design, tasks, review) into a single self-contained local HTML page that's easier to read: tables, a diagram where 3+ parts interact, collapsible appendix, AC and rule IDs explained on hover. The markdown stays the source of truth. Use when someone says "view the doc", "show me the tech design as a page", "/view-doc [path]".
+description: Turns one spec document (tech design, tasks, review) into a single self-contained local HTML page that's easier to read, with tables, a diagram where 3+ parts interact, collapsible appendix, AC and rule IDs explained on hover. The markdown stays the source of truth. Use when someone says "view the doc", "show me the tech design as a page", "/view-doc [path]".
 argument-hint: [path to a .md file under specs/]
 disable-model-invocation: true
 context: fork

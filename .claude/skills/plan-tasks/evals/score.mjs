@@ -1,5 +1,5 @@
-// node evals/plan-tasks/score.mjs <run folder>     scores saved /plan-tasks outputs (<case>-r<n>/tasks.md + state.md)
-// node evals/plan-tasks/score.mjs --self-test      scores fixtures/good (must pass) and fixtures/bad (must fail)
+// node .claude/skills/plan-tasks/evals/score.mjs <run folder>     scores saved /plan-tasks outputs (<case>-r<n>/tasks.md + state.md)
+// node .claude/skills/plan-tasks/evals/score.mjs --self-test     scores fixtures/good (must pass) and fixtures/bad (must fail)
 // A run passes when: the real check-tasks --final passes; the task count is within the case's limits; every AC is
 // covered; storage comes before the first screen; state.md says "Tasks drafted". An "and" in a Works when line is a
 // warning only: the skill's own worked example has two.
@@ -8,10 +8,10 @@ import { spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseACs, section, tableRows } from "../../.claude/scripts/lib.mjs";
+import { parseACs, section, tableRows } from "../../../scripts/lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, "..", "..");
+const ROOT = path.resolve(HERE, "..", "..", "..", "..");
 const expected = JSON.parse(readFileSync(path.join(HERE, "expected.json"), "utf8"));
 const readText = (p) => (existsSync(p) ? readFileSync(p, "utf8").replace(/\r\n/g, "\n") : null);
 
@@ -107,7 +107,7 @@ if (process.argv[2] === "--self-test") {
 
 const runDir = path.resolve(process.argv[2] ?? "");
 if (!process.argv[2] || !existsSync(runDir)) {
-  console.error("Usage: node evals/plan-tasks/score.mjs <run folder> | --self-test");
+  console.error("Usage: node .claude/skills/plan-tasks/evals/score.mjs <run folder> | --self-test");
   process.exit(2);
 }
 const rows = [];

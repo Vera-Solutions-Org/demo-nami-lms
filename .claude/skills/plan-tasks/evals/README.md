@@ -12,10 +12,10 @@ Needs Claude Code v2.1.331 or later (`claude update`). Runs use the **last commi
 npm run eval:tasks                                  # both cases, 3 runs each
 npm run eval:tasks -- --cases p02 --runs 1          # a quick check on one case
 npm run eval:tasks -- --model claude-sonnet-5-5     # same cases on another model
-node evals/plan-tasks/score.mjs evals/plan-tasks/runs/<folder>   # rescore a saved run
-node evals/plan-tasks/score.mjs --self-test         # prove the scorer still passes good plans and fails bad ones
+node .claude/skills/plan-tasks/evals/score.mjs .claude/skills/plan-tasks/evals/runs/<folder>   # rescore a saved run
+node .claude/skills/plan-tasks/evals/score.mjs --self-test   # prove the scorer still passes good plans and fails bad ones
 ```
-Each run gets a throwaway git worktree with the case's approved spec in `specs/<feature>/` and the `evals/` folder removed, so the skill can't see the fixtures or the answers. Your working copy is never touched. Outputs (`tasks.md`, `state.md`, the session text) and `summary.md` are saved in `runs/` (git-ignored).
+Each run gets a throwaway git worktree with the case's approved spec in `specs/<feature>/` and every skill's `evals/` folder removed, so the skill can't see the fixtures or the answers. Your working copy is never touched. Outputs (`tasks.md`, `state.md`, the session text) and `summary.md` are saved in `runs/` (git-ignored).
 
 **Cost:** about $1–2 a run (the skill plus its reader-test subagent), capped at $3. Both cases × 3 runs ≈ $6–12.
 

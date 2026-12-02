@@ -1,4 +1,4 @@
-// node evals/code-reviewer/run.mjs [--runs 3] [--cases c01,c04] [--all] [--model <id>] [--label <name>]
+// node .claude/skills/review-code/evals/run.mjs [--runs 3] [--cases c01,c04] [--all] [--model <id>] [--label <name>]
 // Runs the code-reviewer subagent headless on each case's diff, saves every report, then scores the run.
 // Hidden cases are skipped unless --all (keep them aside while tuning; check a change against them at the end).
 // Each run is a fresh `claude -p` session: read-only tools, no prompts, a spend cap.
@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, "..", "..");
+const ROOT = path.resolve(HERE, "..", "..", "..", "..");
 const args = process.argv.slice(2);
 const opt = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const runs = Number(opt("--runs", 3));
@@ -26,7 +26,7 @@ const outDir = path.join(HERE, "runs", `${stamp}-${label}`);
 mkdirSync(outDir, { recursive: true });
 
 const task = (c) => `Review this diff. It's an eval case, so there is no spec for it: skip rules S1 and S2, and don't look for specs/ files.
-The diff is in ${path.posix.join("evals/code-reviewer/cases", c, "diff.patch")} (a unified diff against the current code; line numbers are in the new version).
+The diff is in ${path.posix.join(".claude/skills/review-code/evals/cases", c, "diff.patch")} (a unified diff against the current code; line numbers are in the new version).
 Your rubric, REVIEW.md, in full:
 
 ${review}`;

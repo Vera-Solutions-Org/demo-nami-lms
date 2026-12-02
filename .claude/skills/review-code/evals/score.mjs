@@ -1,16 +1,16 @@
-// node evals/code-reviewer/score.mjs <run folder>
+// node .claude/skills/review-code/evals/score.mjs <run folder>
 // Scores saved reviewer reports against expected.json. Per planted case: caught k/n runs (right file, a line
 // within 3, a listed rule). Per clean case: runs with a false alarm (any must/should fix finding).
 // Findings on planted cases that match nothing expected are listed for a person, not counted either way.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseFindings } from "../../.claude/scripts/lib.mjs";
+import { parseFindings } from "../../../scripts/lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const runDir = path.resolve(process.argv[2] ?? "");
 if (!process.argv[2] || !existsSync(runDir)) {
-  console.error("Usage: node evals/code-reviewer/score.mjs <run folder>");
+  console.error("Usage: node .claude/skills/review-code/evals/score.mjs <run folder>");
   process.exit(2);
 }
 const expected = JSON.parse(readFileSync(path.join(HERE, "expected.json"), "utf8"));

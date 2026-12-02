@@ -1,6 +1,6 @@
 ---
 name: code-explorer
-description: Maps the code a feature will touch: the pattern to copy per layer, the code not to copy, what could break, and claims a person can check. Use from /tech-design, in parallel with spec-reader, or when someone asks "where does X happen?".
+description: Maps the code a feature will touch, with the pattern to copy per layer, the code not to copy, what could break, and claims a person can check. Use from /tech-design, in parallel with spec-reader, or when someone asks "where does X happen?".
 tools: Read, Glob, Grep
 model: claude-sonnet-5-5
 effort: high

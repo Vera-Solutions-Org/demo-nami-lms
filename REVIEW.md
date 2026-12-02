@@ -5,7 +5,7 @@
 > **Not here:** how to write the code → `steering/coding-rules.md` (R-rules, cited by ID below) · test-data rules in full → `.claude/rules/tests.md` (T-rules)
 
 <!-- Maintainers: every rule must be checkable on one changed line. Add a rule after a real miss, with an eval case
-     (evals/). Change this file in its own reviewed PR, never inside a feature branch (`/review-code` warns when a
+     (`.claude/skills/review-code/evals/`). Change this file in its own reviewed PR, never inside a feature branch (`/review-code` warns when a
      branch changes it). Rule IDs are what the evals expect. -->
 
 ## How to report

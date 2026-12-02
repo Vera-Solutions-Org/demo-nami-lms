@@ -16,10 +16,10 @@
     "test:hooks": "node .claude/hooks/tests/run.mjs",
     "check:harness": "node .claude/scripts/check-steering.mjs",
     "verify": "npm run check:harness && npm run test:hooks && npm run test:evals && npm test",
-    "test:evals": "node evals/tech-design/score.mjs --self-test && node evals/plan-tasks/score.mjs --self-test",
-    "eval:reviewer": "node evals/code-reviewer/run.mjs",
-    "eval:design": "node evals/tech-design/run.mjs",
-    "eval:tasks": "node evals/plan-tasks/run.mjs",
+    "test:evals": "node .claude/skills/tech-design/evals/score.mjs --self-test && node .claude/skills/plan-tasks/evals/score.mjs --self-test",
+    "eval:reviewer": "node .claude/skills/review-code/evals/run.mjs",
+    "eval:design": "node .claude/skills/tech-design/evals/run.mjs",
+    "eval:tasks": "node .claude/skills/plan-tasks/evals/run.mjs",
     "db:reset:reference": "railway run -s db-reference -- npm run db:reset"
   },
   "dependencies": {

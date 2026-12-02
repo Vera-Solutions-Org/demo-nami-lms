@@ -31,7 +31,7 @@ CLAUDE.local.md
 .claude/settings.local.json
 /.claude/logs/
 /.claude/tmp/
-/evals/*/runs/
+/.claude/skills/*/evals/runs/
 
 # misc
 .DS_Store

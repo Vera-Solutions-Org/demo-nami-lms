@@ -1,5 +1,5 @@
-// node evals/tech-design/score.mjs <run folder>      score a run made by run.mjs
-// node evals/tech-design/score.mjs --self-test       prove the grader: good fixtures pass, bad ones fail
+// node .claude/skills/tech-design/evals/score.mjs <run folder>      score a run made by run.mjs
+// node .claude/skills/tech-design/evals/score.mjs --self-test      prove the grader: good fixtures pass, bad ones fail
 //
 // Does /tech-design turn every planted spec gap into a question for a person, instead of deciding it?
 // Per run of a case (folder <case>-r<n> holding tech-design.md and state.md):
@@ -11,10 +11,10 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { section, splitAppendix, tableRows } from "../../.claude/scripts/lib.mjs";
+import { section, splitAppendix, tableRows } from "../../../scripts/lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, "..", "..");
+const ROOT = path.resolve(HERE, "..", "..", "..", "..");
 const CHECK = path.join(ROOT, ".claude", "skills", "tech-design", "scripts", "check-tech-design.mjs");
 const expected = JSON.parse(readFileSync(path.join(HERE, "expected.json"), "utf8"));
 const readText = (p) => (existsSync(p) ? readFileSync(p, "utf8").replace(/\r\n/g, "\n") : "");
@@ -94,7 +94,7 @@ if (isMain) {
   if (process.argv.includes("--self-test")) selfTest();
   const runDir = path.resolve(process.argv[2] ?? "");
   if (!process.argv[2] || !existsSync(runDir)) {
-    console.error("Usage: node evals/tech-design/score.mjs <run folder> | --self-test");
+    console.error("Usage: node .claude/skills/tech-design/evals/score.mjs <run folder> | --self-test");
     process.exit(2);
   }
   const byCase = new Map();
