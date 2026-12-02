@@ -3,8 +3,22 @@ import { canGoLive, pageNav, parseStatus, slugify } from "./course";
 
 describe("canGoLive", () => {
   it("needs at least one page", () => {
-    expect(canGoLive(0)).toEqual({ ok: false, reason: "Add at least one page before setting the course Live." });
-    expect(canGoLive(1)).toEqual({ ok: true });
+    expect(canGoLive({ pageCount: 0, questionCount: 1 })).toEqual({ ok: false, reason: "Add at least one page before setting the course Live." });
+    expect(canGoLive({ pageCount: 1, questionCount: 1 })).toEqual({ ok: true });
+  });
+
+  it("AC-4 · refuses a course with pages but no exam, with the exam reason", () => {
+    expect(canGoLive({ pageCount: 2, questionCount: 0 })).toEqual({
+      ok: false,
+      reason: "Add an exam before setting the course Live.",
+    });
+  });
+
+  it("AC-4 · checks pages first, so a course with no pages and no exam gets the pages reason", () => {
+    expect(canGoLive({ pageCount: 0, questionCount: 0 })).toEqual({
+      ok: false,
+      reason: "Add at least one page before setting the course Live.",
+    });
   });
 });
 

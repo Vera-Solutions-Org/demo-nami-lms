@@ -112,14 +112,29 @@ describe("saveExam and getExamForAdmin", () => {
   });
 });
 
+describe("setCourseStatus and the exam", () => {
+  it("AC-4 · refuses to set a course with pages but no exam Live, and it stays Draft", async () => {
+    const id = await draftCourse("No exam, no Live");
+    await addPage(id, { header: "Only page", bodyHtml: "<p>Hello</p>" });
+
+    expect(await setCourseStatus(id, "live")).toEqual({
+      ok: false,
+      reason: "Add an exam before setting the course Live.",
+    });
+
+    const [{ status }] = await sql<{ status: string }[]>`select status from courses where id = ${id}`;
+    expect(status).toBe("draft");
+  });
+});
+
 describe("completeCourse on a course with an exam", () => {
   it("AC-5 · refuses the old Complete button on a Live course with an exam, and records nothing", async () => {
     const id = await draftCourse("Exam can't be skipped");
     await addPage(id, { header: "Only page", bodyHtml: "<p>Hello</p>" });
-    expect((await setCourseStatus(id, "live")).ok).toBe(true);
     expect(await saveExam(id, { questions: [question("Is this skippable?", ["No", "Yes", "Maybe", "Later"], 0)] })).toEqual({
       ok: true,
     });
+    expect((await setCourseStatus(id, "live")).ok).toBe(true);
     const [{ slug }] = await sql<{ slug: string }[]>`select slug from courses where id = ${id}`;
     const learner = await person("learner");
 

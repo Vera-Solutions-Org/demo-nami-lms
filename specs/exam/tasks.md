@@ -63,7 +63,7 @@ Tasks are built in this order; each needs the ones before it. PR 1 is the exam's
 **Works when:** the go-live unit tests show a course with pages and no exam is refused with the exam reason, and a course with no pages still gets the pages reason; a data test sets a course with pages but no exam Live and sees it refused and still Draft (AC-4 · A Live course has an exam); every existing test passes with only its setup changed.
 **Reviewer checks:** the existing tests changed only their setup, never their assertions (test rule T3); the count is read under the status change's lock (R2, R6).
 **Needs a person:** this changes setup in existing data and browser tests, worth a look. The tech design also asks for the R6 exception for the three courses already Live without an exam (Q1 A) to be in the coding rules before building starts; the eng leads add it. This is the task that depends on it.
-- [ ] done
+- [x] done
 
 ### T6 · Admin removes the exam from a Draft course; refused on a Live course
 **What changes**

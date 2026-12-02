@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sql } from "@/lib/db";
-import { addPage, createCourse, setCourseStatus } from "./courses";
+import { addPage, createCourse } from "./courses";
 import { completeCourse, getLiveCourse } from "./learning";
 
 // Data-layer tests run against a fresh, empty database (see vitest.config.ts): each test makes its own
@@ -20,8 +20,9 @@ async function liveCourse(title: string) {
   const admin = await person("admin");
   const id = await createCourse({ title, summary: "", createdBy: admin });
   await addPage(id, { header: "Only page", bodyHtml: "<p>Hello</p>" });
-  const result = await setCourseStatus(id, "live");
-  expect(result.ok).toBe(true);
+  // A course Live from before exams, with no exam (Q1 A): the only kind `completeCourse` completes.
+  // `setCourseStatus` now refuses a course without an exam (AC-4), so this state is set directly.
+  await sql`update courses set status = 'live' where id = ${id}`;
   const [{ slug }] = await sql<{ slug: string }[]>`select slug from courses where id = ${id}`;
   return { id, slug };
 }
