@@ -10,6 +10,12 @@ export const Id = z.number().int().positive();
 export const Slug = z.string().regex(/^[a-z0-9-]+$/).max(120);
 
 /**
+ * A learner's answers to an exam: which answer they picked for which question, by id. Only the shape and an
+ * upper bound; whether they fit the exam and answer every question once is `scoreExam`'s job, which the submit runs.
+ */
+export const ExamAnswers = z.array(z.object({ questionId: Id, optionId: Id })).max(10);
+
+/**
  * The shape of an exam the admin saves: questions with answers, each answer marked correct or not.
  * Only the shape and an upper bound on size; the counts and "exactly one correct" are `validateExam`'s
  * job (lib/domain/exam.ts), which the save runs, so its reasons reach the admin.

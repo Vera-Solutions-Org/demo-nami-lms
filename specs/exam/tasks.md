@@ -112,7 +112,7 @@ Tasks are built in this order; each needs the ones before it. PR 1 is the exam's
 - Courses without an exam keep today's last page and button.
 **Works when:** a new browser test, as the admin, creates a course with one page and a two-question exam and sets it Live; as a learner, reads to the end, presses Next and sees the counter read "Exam" with Submit disabled; answers one question (still disabled), then the other, getting one of two right; submits and sees "Your score: 50%" (AC-5 · The exam is the final screen).
 **Reviewer checks:** the reader's props are built on the server from question and answer ids and text only, with nothing that says which answer is correct (R8); the action is learner-only and thin (R4). The refusal message on the step is checked by hand: the data test in T9 proves the refusal, and no browser test changes the exam mid-attempt.
-- [ ] done
+- [x] done
 
 ### T11 · A learner who has submitted comes back to their score, never to the exam
 **What changes**

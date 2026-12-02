@@ -144,7 +144,7 @@ test.describe("admin", () => {
     await expect(page.locator("article li", { hasText: "Sign in at the desk" })).toBeVisible();
     await page.getByRole("button", { name: "Next", exact: true }).click();
     await expect(page.getByRole("heading", { name: "During your shift" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Complete course" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Next", exact: true })).toBeVisible();
   });
 
   test("can't set a course with no pages Live", async ({ page }) => {

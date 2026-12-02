@@ -33,3 +33,4 @@
 | T9 | — | refuses answers sent after the admin re-saved the exam, and records nothing | stub returned `{ ok: true }`, expected the "exam has changed" refusal | 2026-12-02 |
 | T9 | — | refuses a Draft course as not found, and records nothing | stub returned `{ ok: true }`, expected `null` | 2026-12-02 |
 | T9 | AC-8 | AC-8 · a learner who completed before the course had an exam gets no score, and nothing is stored | Passed first: the stub's answer (no score, nothing stored) is this case's expected outcome (Q2 A); kept as a guard on the check order. The tests above failed first | 2026-12-02 |
+| T10 | AC-5 | AC-5 · takes the exam after the last page and sees their score | the last page of a course with an exam still showed "Complete course" (`toHaveCount(0)` found 1), expected Next to lead to the exam | 2026-12-02 |

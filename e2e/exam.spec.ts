@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { continueAs } from "./helpers";
+import { continueAs, switchPersona } from "./helpers";
 
 // Exams: the admin writes them, learners take them. Creates its own courses through the admin screens (T6).
 // Writes data, so it never runs against a deployed app (BASE_URL).
@@ -55,5 +55,57 @@ test.describe("admin exam", () => {
     await page.getByRole("alertdialog").getByRole("button", { name: "Remove exam" }).click();
     await expect(page.getByTestId("exam-summary")).toHaveText("No exam yet");
     await expect(page.getByText("The last page ends with a Complete button.")).toBeVisible();
+  });
+});
+
+test.describe("learner exam", () => {
+  test("AC-5 · takes the exam after the last page and sees their score", async ({ page }) => {
+    // The admin makes a one-page course with a two-question exam and sets it Live
+    await continueAs(page, "admin");
+    await page.getByRole("link", { name: "New course" }).click();
+    await page.getByLabel("Title").fill("Pantry Safety Check");
+    await page.getByRole("button", { name: "Create course" }).click();
+    await expect(page.getByRole("heading", { name: "Pantry Safety Check" })).toBeVisible();
+    await page.getByRole("link", { name: "Add a page" }).click();
+    await page.getByLabel("Page header").fill("Cold storage");
+    await page.getByTestId("rich-text-editor").click();
+    await page.keyboard.type("Fridges stay below five degrees.");
+    await page.getByRole("button", { name: "Add page" }).click();
+    await page.getByRole("link", { name: "Edit exam" }).click();
+    await fillQuestion(page, 1, "How cold should a fridge be?", ["Below 5 degrees", "Below 15 degrees", "Room temperature", "Any"], 1);
+    await page.getByRole("button", { name: "Add question" }).click();
+    await fillQuestion(page, 2, "Who checks the fridge?", ["Nobody", "The shift lead", "The donor", "A learner"], 2);
+    await page.getByRole("button", { name: "Save exam" }).click();
+    await expect(page.getByTestId("exam-summary")).toHaveText("2 questions");
+    await page.getByRole("switch", { name: "Live" }).click();
+    await expect(page.getByText("The course is Live. Learners can see it now.")).toBeVisible();
+
+    // The learner reads to the end; Next on the last page opens the exam
+    await switchPersona(page);
+    await continueAs(page, "learner");
+    await page.getByRole("link", { name: /Pantry Safety Check/ }).click();
+    await expect(page.getByTestId("page-counter")).toHaveText("Page 1 of 1");
+    await expect(page.getByRole("button", { name: "Complete course" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(page.getByTestId("page-counter")).toHaveText("Exam");
+
+    // Submit is enabled only once every question has an answer (Q6 A); one right out of two (AC-6, AC-7)
+    const submit = page.getByRole("button", { name: "Submit" });
+    await expect(submit).toBeDisabled();
+    await page.getByRole("radio", { name: "Below 5 degrees" }).check();
+    await expect(submit).toBeDisabled();
+    await page.getByRole("radio", { name: "Nobody" }).check();
+    await expect(submit).toBeEnabled();
+    await submit.click();
+
+    await expect(page.getByText("Course complete", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("exam-score")).toHaveText("Your score: 50%");
+
+    // Leave the shared database as lms.spec.ts expects it: only the seeded courses are Live
+    await switchPersona(page);
+    await continueAs(page, "admin");
+    await page.getByTestId("admin-course-row").filter({ hasText: "Pantry Safety Check" }).click();
+    await page.getByRole("switch", { name: "Live" }).click();
+    await expect(page.getByText("The course is a Draft. Learners can't see it.")).toBeVisible();
   });
 });
