@@ -59,6 +59,10 @@ const evidence = tableRows(section(appendix, "Evidence", 3));
 if (/\bseen\b/i.test(top)) r.check(evidence.length > 0, `appendix Evidence has ${evidence.length} row(s)`, `claims are tagged "seen" but the appendix has no "### Evidence" table`);
 for (const row of evidence) {
   const where = (row[1] ?? "").replace(/`/g, "");
+  if ((where.match(/→|->/g) ?? []).length > 1) {
+    r.fail(`evidence row "${where}" names more than one file: one file per row, so split it into one row per file`);
+    continue;
+  }
   const [p, names] = where.split(/\s*(?:→|->)\s*/);
   if (!p) continue;
   if (!existsSync(abs(p.trim()))) {

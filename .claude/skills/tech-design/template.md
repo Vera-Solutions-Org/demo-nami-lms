@@ -37,6 +37,7 @@
 ## Appendix: for Claude and deep readers
 
 ### Evidence
+<!-- One file per row: a claim backed by two files is two rows. The check opens each path and looks for the names. -->
 | Claim | Where (path → name) |
 |---|---|
 | <a seen claim> | <path → function or component> |
