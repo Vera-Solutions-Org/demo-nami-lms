@@ -5,6 +5,7 @@ import { CheckCircle2, ExternalLink, ListChecks, Plus } from "lucide-react";
 import { BackLink } from "@/components/admin/back-link";
 import { CourseForm } from "@/components/admin/course-form";
 import { PageList } from "@/components/admin/page-list";
+import { RemoveExamButton } from "@/components/admin/remove-exam-button";
 import { StatusSwitch } from "@/components/admin/status-switch";
 import { CourseCover } from "@/components/app/course-cover";
 import { StatusBadge } from "@/components/app/status-badge";
@@ -76,11 +77,14 @@ export default async function EditCoursePage({ params }: PageProps<"/admin/cours
             <p data-testid="exam-summary" className="mb-4 text-sm text-muted-foreground">
               {course.questionCount > 0 ? plural(course.questionCount, "question") : "No exam yet"}
             </p>
-            <Button asChild variant="outline" size="sm" className="h-8 px-3">
-              <Link href={`/admin/courses/${course.id}/exam`}>
-                <ListChecks /> Edit exam
-              </Link>
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button asChild variant="outline" size="sm" className="h-8 px-3">
+                <Link href={`/admin/courses/${course.id}/exam`}>
+                  <ListChecks /> Edit exam
+                </Link>
+              </Button>
+              {course.questionCount > 0 && <RemoveExamButton courseId={course.id} />}
+            </div>
           </div>
           {course.status === "live" && (
             <p className="flex items-start gap-2 rounded-xl bg-muted/60 px-4 py-3 text-sm text-muted-foreground">

@@ -126,6 +126,24 @@ export async function saveExam(courseId: number, input: ExamInput): Promise<Rule
   });
 }
 
+/** Removes a course's exam. Refused on a Live course, which must keep one (R6). */
+export async function deleteExam(courseId: number): Promise<RuleResult> {
+  return sql.begin(async (tx) => {
+    const [course] = await tx<{ status: CourseStatus; pageCount: number }[]>`
+      select c.status, (select count(*)::int from course_pages p where p.course_id = c.id) as "pageCount"
+      from courses c where c.id = ${courseId} for update`;
+    if (!course) return { ok: false, reason: "Course not found." } as const;
+    if (course.status === "live") {
+      // The course as it would be after the remove: no exam questions.
+      const check = canGoLive({ pageCount: course.pageCount, questionCount: 0 });
+      if (!check.ok) return check;
+    }
+    await tx`delete from exam_questions where course_id = ${courseId}`;
+    await tx`update courses set updated_at = now() where id = ${courseId}`;
+    return { ok: true } as const;
+  });
+}
+
 /** A course's exam for the admin, in the order it was written, with the correct answers marked. */
 export async function getExamForAdmin(courseId: number): Promise<AdminExamQuestion[]> {
   await connection();

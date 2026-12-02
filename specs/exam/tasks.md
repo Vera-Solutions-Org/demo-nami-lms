@@ -72,7 +72,7 @@ Tasks are built in this order; each needs the ones before it. PR 1 is the exam's
 - Actions: an admin-only remove action.
 **Works when:** the data tests show a Draft course's exam is removed, and removing a Live course's exam is refused with the exam reason while its questions are still there; the T4 browser test goes on to remove the Draft course's exam, confirm, and see "No exam yet".
 **Reviewer checks:** the go-live rule is re-run inside the remove's transaction, so a Live course can never lose its exam (R6, R2); the action is admin-only and thin (R4).
-- [ ] done
+- [x] done
 
 ### T7 · A score is right-out-of-total as a whole-number percentage, with every question answered
 **What changes**

@@ -91,6 +91,16 @@ export async function saveExamAction(
   redirect(`/admin/courses/${courseId}`);
 }
 
+/** Removes a course's exam. The remove refuses a Live course (R6) and gives the go-live reason. */
+export async function deleteExamAction(courseId: number): Promise<ActionResult> {
+  await requirePersona("admin");
+  if (!Id.safeParse(courseId).success) return { ok: false, message: "Course not found." };
+  const result = await courses.deleteExam(courseId);
+  if (!result.ok) return { ok: false, message: result.reason };
+  refresh();
+  return { ok: true, message: "Exam removed." };
+}
+
 export async function deletePageAction(courseId: number, pageId: number): Promise<ActionResult> {
   await requirePersona("admin");
   if (!Id.safeParse(courseId).success || !Id.safeParse(pageId).success) return { ok: false, message: "Page not found." };

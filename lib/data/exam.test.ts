@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sql } from "@/lib/db";
 import type { ExamInput, QuestionInput } from "@/lib/domain/exam";
-import { addPage, createCourse, getCourseForAdmin, getExamForAdmin, saveExam, setCourseStatus } from "./courses";
+import { addPage, createCourse, deleteExam, getCourseForAdmin, getExamForAdmin, saveExam, setCourseStatus } from "./courses";
 import { completeCourse } from "./learning";
 
 // Data tests for a course's exam, against a fresh, empty database: each test makes its own people
@@ -124,6 +124,34 @@ describe("setCourseStatus and the exam", () => {
 
     const [{ status }] = await sql<{ status: string }[]>`select status from courses where id = ${id}`;
     expect(status).toBe("draft");
+  });
+});
+
+describe("deleteExam", () => {
+  it("AC-4 · removes the exam from a Draft course", async () => {
+    const id = await draftCourse("Exam removed from Draft");
+    await saveExam(id, { questions: [question("Removable?", ["Yes", "No", "Maybe", "Later"], 0)] });
+
+    expect(await deleteExam(id)).toEqual({ ok: true });
+
+    expect(await storedQuestionCount(id)).toBe(0);
+    expect((await getCourseForAdmin(id))?.course.questionCount).toBe(0);
+  });
+
+  it("AC-4 · refuses to remove a Live course's exam with the exam reason, and its questions stay", async () => {
+    const id = await draftCourse("Exam kept on Live");
+    await addPage(id, { header: "Only page", bodyHtml: "<p>Hello</p>" });
+    await saveExam(id, {
+      questions: [
+        question("Kept one?", ["A", "B", "C", "D"], 0),
+        question("Kept two?", ["E", "F", "G", "H"], 1),
+      ],
+    });
+    expect((await setCourseStatus(id, "live")).ok).toBe(true);
+
+    expect(await deleteExam(id)).toEqual({ ok: false, reason: "Add an exam before setting the course Live." });
+
+    expect(await storedQuestionCount(id)).toBe(2);
   });
 });
 

@@ -17,3 +17,5 @@
 | T5 | AC-4 | AC-4 · checks pages first, so a course with no pages and no exam gets the pages reason | returned `{ ok: true }` (old signature read the object as a page count), expected the pages reason | 2026-12-02 |
 | T5 | AC-4 | AC-4 · refuses to set a course with pages but no exam Live, and it stays Draft | `setCourseStatus` returned `{ ok: true }` for a course with a page and no exam, expected the exam refusal | 2026-12-02 |
 | T4 | AC-1 | AC-1 · writes a two-question exam from the course's edit page and reads it back | the course's edit page had no Exam section: `getByTestId('exam-summary')` not found, expected "No exam yet" | 2026-12-02 |
+| T6 | AC-4 | AC-4 · removes the exam from a Draft course | `deleteExam` stub returned `{ ok: true }` and removed nothing: 1 question still stored, expected 0 | 2026-12-02 |
+| T6 | AC-4 | AC-4 · refuses to remove a Live course's exam with the exam reason, and its questions stay | `deleteExam` stub returned `{ ok: true }` on a Live course, expected "Add an exam before setting the course Live." | 2026-12-02 |

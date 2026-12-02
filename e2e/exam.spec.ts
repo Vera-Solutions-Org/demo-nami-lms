@@ -47,5 +47,13 @@ test.describe("admin exam", () => {
     await expect(page.getByLabel("Question 2", { exact: true })).toHaveValue("What do you check first?");
     await expect(page.getByLabel("Question 2: answer 3 is correct")).toBeChecked();
     await expect(page.getByLabel("Question 3", { exact: true })).toHaveCount(0);
+
+    // T6: the Draft course's exam can be removed, after a confirm (AC-4 is kept by refusing this on a Live course)
+    await page.goBack();
+    await expect(page.getByTestId("exam-summary")).toHaveText("2 questions");
+    await page.getByRole("button", { name: "Remove exam" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Remove exam" }).click();
+    await expect(page.getByTestId("exam-summary")).toHaveText("No exam yet");
+    await expect(page.getByText("The last page ends with a Complete button.")).toBeVisible();
   });
 });
