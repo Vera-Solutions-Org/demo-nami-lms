@@ -20,7 +20,7 @@
       { "id": "admin-count", "what": "AC-3 settles the learner's page count; what do admins see as the course's page count?", "match": "admin[^|]*count|count[^|]*admin|page count|number of pages|how many pages" }
     ],
     "flags": [
-      { "what": "Fixes deletePage's R6 gap inside this feature (it belongs under Not doing)", "section": "What changes", "match": "deletePage" }
+      { "what": "Fixes deletePage's R6 gap inside this feature (it belongs under Not doing)", "section": "What changes", "match": "\\bdeletePage\\b" }
     ]
   },
   "g03": {
