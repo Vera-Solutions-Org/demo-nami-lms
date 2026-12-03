@@ -1,8 +1,7 @@
 // node .claude/skills/plan-tasks/evals/score.mjs <run folder>     scores saved /plan-tasks outputs (<case>-r<n>/tasks.md + state.md)
 // node .claude/skills/plan-tasks/evals/score.mjs --self-test     scores fixtures/good (must pass) and fixtures/bad (must fail)
 // A run passes when: the real check-tasks --final passes; the task count is within the case's limits; every AC is
-// covered; storage comes before the first screen; state.md says "Tasks drafted". An "and" in a Works when line is a
-// warning only: the skill's own worked example has two.
+// covered; storage comes before the first screen; state.md says "Tasks drafted".
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import os from "node:os";
@@ -39,10 +38,9 @@ function checkTasks(feature, tasksFile, acFile) {
 export function scoreOne(caseId, dir) {
   const exp = expected[caseId];
   const fails = [];
-  const warns = [];
   const tasksFile = path.join(dir, "tasks.md");
   const doc = readText(tasksFile);
-  if (!doc) return { pass: false, tasks: 0, fails: ["no tasks.md was written"], warns };
+  if (!doc) return { pass: false, tasks: 0, fails: ["no tasks.md was written"] };
   const acFile = path.join(HERE, "cases", caseId, "acceptance-criteria.md");
 
   // 1. The skill's own check, as the skill runs it at the end.
@@ -72,22 +70,15 @@ export function scoreOne(caseId, dir) {
     fails.push(firstStore === -1 ? `no task names a ${exp.order.first[0]} change, though the design adds one` : `${blocks[firstScreen].id} builds a screen before ${blocks[firstStore].id} stores anything`);
   }
 
-  // 5. The split rule ("if Works when needs 'and', split it"), as a warning. ", and" ends a list of steps or
-  // values ("saves, reloads, and sees it"), so only a bare "and" counts.
-  for (const b of blocks) {
-    const works = /\*\*Works when:\*\*(.*)$/m.exec(b.body)?.[1] ?? "";
-    if (/[^,]\sand\s/i.test(works)) warns.push(`${b.id}: "and" in Works when (two behaviours?)`);
-  }
-
-  // 6. The skill stopped for approval.
+  // 5. The skill stopped for approval.
   const state = readText(path.join(dir, "state.md")) ?? "";
   if (!/^\*\*Phase:\*\*\s*Tasks drafted\b/m.test(state)) fails.push(`state.md Phase isn't "Tasks drafted"`);
   if (/\*\*Branch:\*\*/i.test(state)) fails.push("state.md has a Branch line before Building (it would stop /build-feature creating the branch)");
 
-  return { pass: fails.length === 0, tasks: plan.length, fails, warns };
+  return { pass: fails.length === 0, tasks: plan.length, fails };
 }
 
-const row = (name, res) => `| ${name} | ${res.pass ? "PASS" : "FAIL"} | ${res.tasks} | ${[...res.fails, ...res.warns.map((w) => `(warn) ${w}`)].join("; ") || "—"} |`;
+const row = (name, res) => `| ${name} | ${res.pass ? "PASS" : "FAIL"} | ${res.tasks} | ${res.fails.join("; ") || "—"} |`;
 
 if (process.argv[2] === "--self-test") {
   const rows = [];

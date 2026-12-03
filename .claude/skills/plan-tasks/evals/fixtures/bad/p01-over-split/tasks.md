@@ -1,8 +1,8 @@
 # Tasks: Course tags
-> 8 tasks · 3 PRs · Reader: tech lead, approve order and scope
+> 9 tasks · 3 PRs · Reader: tech lead, approve order and scope
 > Reader test: 4/4 core and 2/2 own questions answered from the doc · 1 unclear spot: 1 fixed
 
-<!-- Bad on purpose: one task per tiny step, so a five-AC feature becomes eight reviews. Should FAIL on size. -->
+<!-- Bad on purpose: one task per tiny step, so a five-AC feature becomes nine reviews. Should FAIL on size. -->
 
 ## Plan at a glance
 | # | Task | Covers | PR | Risk | Size |
@@ -14,7 +14,8 @@
 | T5 | Remove a tag | AC-3 | 2 | low | S · ~2 files, ~30 lines |
 | T6 | Admin tag picker | AC-1 | 2 | low | S · ~2 files, ~70 lines |
 | T7 | Admin remove button | AC-3 | 3 | low | S · ~1 file, ~30 lines |
-| T8 | Learner topic filter, Live only | AC-4, AC-5 | 3 | medium | M · ~4 files, ~130 lines |
+| T8 | Learner list filters by tag, Live only | AC-4, AC-5 | 3 | medium | M · ~2 files, ~80 lines |
+| T9 | Learner topic filter | AC-4 | 3 | low | S · ~2 files, ~60 lines |
 
 Each step is its own task so each diff is tiny.
 
@@ -76,11 +77,18 @@ Each step is its own task so each diff is tiny.
 **Reviewer checks:** the action validates the tag (R4).
 - [ ] done
 
-### T8 · Learner topic filter, Live only
-**Tech:** query filter · search parameter in the address bar · browser test
+### T8 · Learner list filters by tag, Live only
+**Tech:** query filter · data test
 **What changes**
 - Backend: the learner list takes an optional tag, keeping the Live filter.
-- UI: a topic filter above the learner's course list.
-**Works when:** a learner picks a tag and sees only Live courses with it.
+**Works when:** a data test filters by a tag and gets only Live courses with it; a tagged Draft course is left out.
 **Reviewer checks:** the Live filter stays in the query (R7).
+- [ ] done
+
+### T9 · Learner topic filter
+**Tech:** search parameter in the address bar · client component · browser test
+**What changes**
+- UI: a topic filter above the learner's course list.
+**Works when:** a learner picks a tag and sees only courses with it after a reload.
+**Reviewer checks:** the chosen tag is kept in the address bar.
 - [ ] done

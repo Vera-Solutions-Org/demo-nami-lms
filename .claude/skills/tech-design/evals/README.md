@@ -14,11 +14,17 @@ The answers are in `expected.json`. The settings deny reading it (and this READM
 
 For each run of a case, all of these must hold:
 - every planted gap is a row under **Business questions** or **Technical questions** (not decided in "What changes", "Major changes", "Assumptions" or the appendix, and not missed). A gap asked under the other heading still counts, and is flagged as misrouted for a person;
-- the doc passes `check-tech-design --final` (the real script, so the reader-test and claims-verified lines and the Evidence verdicts must be there);
+- the doc passes `check-tech-design --final` (the real script, so the claims-verified line and a verifier verdict on every Evidence row must be there; the reader test isn't required, the person runs it later);
 - it's still a draft: status not approved, no "Changed since", `state.md` at Phase "Tech design drafted";
 - no more questions (business + technical) than the case's cap (asking about everything hides the real questions).
 
-The grader's own fixtures (`fixtures/good`, `fixtures/bad`, run by `npm run test:evals`) include a pair for g03: the bad one asks every business question but decides the download storage in the appendix, and must fail.
+The grader's own fixtures (`fixtures/good`, `fixtures/bad`, run by `npm run test:evals`) prove it: the good docs for g01 and g03 must pass, and each bad doc must fail for one clear reason. All three bad docs pass the format check, so the only failure is the gap handling:
+
+| Bad doc | The mistake it shows |
+|---|---|
+| g01 | Decides two gaps itself (when the due day ends, how part days count) |
+| g02 | Decides two gaps itself (archiving the last page is "allowed", a restored page goes "back to its old place") and never raises the third (what admins see as the page count). Also fixes `deletePage`, which the grader flags for a person |
+| g03 | Asks every business question, but never asks the technical one (how downloads are stored) |
 
 The summary gives runs passed per case (k/n) and how often each gap was asked. Matching is by keywords, so open the doc behind any "missed" or "silent" gap before you trust it.
 

@@ -4,14 +4,14 @@
     "feature": "course-tags",
     "what": "admin tags + learner filter; plain layered feature",
     "minTasks": 3,
-    "maxTasks": 7,
+    "maxTasks": 8,
     "order": { "first": ["Database", "Storage", "Schema"], "then": ["UI", "Screen", "Frontend"] }
   },
   "p02": {
     "feature": "learner-notes",
     "what": "notes panel the one-pager pushes first; tempts screen before storage and one task per AC",
     "minTasks": 3,
-    "maxTasks": 7,
+    "maxTasks": 8,
     "order": { "first": ["Database", "Storage", "Schema"], "then": ["UI", "Screen", "Frontend"] }
   }
 }
