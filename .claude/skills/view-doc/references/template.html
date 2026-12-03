@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<!--
+  view-doc template. Copy this whole file, then fill the {{…}} slots and the marked blocks.
+  Keep the <style> and <script> blocks exactly as they are: they do the counting, badges,
+  chips, sorting, filtering, nav and diagram, so every page looks and behaves the same.
+
+  What you write by hand: plain HTML content from the markdown, plus these hooks:
+    table class="sort"          sortable by header click (put rows in <thead>/<tbody>)
+    table class="ids"           first cell is an ID (Q1, TQ2, S1): the row gets that id, and chips link to it
+    td data-badge               the cell's first word becomes a badge (Yes / Partly / No / seen /
+                                assumed / decide: Qn / confirmed / corrected / not checked / pending)
+    td class="opts"             "A) … · B) … · C) …" is shown as a list of options
+    td class="rec"              the leading option letter ("A, because …") is shown as a badge
+    input data-filter="<table id>"  a filter box with an "n of m" count
+    details class="fold"        an appendix card; its <span class="count" data-unit="one,many"> is
+                                filled in from the number of rows or list items inside
+    script#ids                  JSON of every AC-n, Rn, Nn title, for hover and chips
+    script#flow                 the "What changes" diagram (leave the block out for no diagram)
+  Never type counts or colours yourself: the script works them out from the content.
+  Text: <code> only where the markdown has backticks (escape < > & inside); everything else plain.
+  Remove every <!-- --> comment from the page, this one included: they're instructions, not content.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{DOC_KIND}}: {{FEATURE}}</title>
+<style>
+:root{
+  --bg:#151311;--panel:#201e1b;--panel2:#282521;--line:#36322d;--fg:#efebe4;--muted:#a8a29a;--accent:#ee8668;
+  --ok-bg:#1d3b2e;--ok:#7fd3a6;--ok-pill:#2f6a50;--warn-bg:#3b3015;--warn:#f0c65a;--warn-pill:#7a5a1c;
+  --bad-bg:#47211b;--bad:#ff9a85;--n-bg:#1f2d42;--n:#8db8f0;--tint:rgba(238,134,104,.13);--hl:rgba(238,134,104,.22);
+  --code:#2c2925;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{
+  --bg:#faf8f5;--panel:#ffffff;--panel2:#f3efe9;--line:#e3ddd4;--fg:#1d1b18;--muted:#686259;--accent:#c4512f;
+  --ok-bg:#e0f2e8;--ok:#1f6b45;--ok-pill:#2f7a55;--warn-bg:#fbf0d4;--warn:#7d5a08;--warn-pill:#a87717;
+  --bad-bg:#fbe2dc;--bad:#a8341b;--n-bg:#e3ecf9;--n:#2a5a9c;--tint:rgba(196,81,47,.08);--hl:rgba(196,81,47,.16);
+  --code:#efeae3;color-scheme:light}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+code{background:var(--code);border:1px solid var(--line);padding:1px 6px;border-radius:5px;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+a{color:var(--accent)}
+
+/* header */
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:40px;padding:56px 0 40px;align-items:start}
+h1{font-size:clamp(34px,4.6vw,58px);line-height:1.05;letter-spacing:-.025em;margin:0 0 22px;font-weight:800}
+h1 .accent{color:var(--accent)}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}
+.pill{display:inline-block;padding:6px 16px;border-radius:999px;font-weight:700;font-size:15px;background:var(--panel2);color:var(--fg)}
+.pill.ok{background:var(--ok-pill);color:#f4fff9}.pill.warn{background:var(--warn-pill);color:#fff3d6}
+.sub{color:var(--muted);margin:4px 0;font-size:15.5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.stats{padding:24px 28px}
+.stats h2{font-size:19px;margin:0 0 14px;border:0;padding:0}
+.stats ul{list-style:none;margin:0;padding:0}
+.stats li{display:grid;grid-template-columns:minmax(130px,auto) 1fr 34px;gap:16px;align-items:center;padding:7px 0;font-size:15.5px}
+.stats .track{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.stats .fill{height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.stats li.good .fill{background:var(--ok)}
+.stats .num{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* nav */
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;padding-top:10px;padding-bottom:10px}
+.bar .links{display:flex;flex-wrap:wrap;gap:2px;flex:1}
+.bar .links a{color:var(--muted);text-decoration:none;padding:6px 9px;border-radius:8px;font-size:14.5px;white-space:nowrap}
+.bar .links a:hover,.bar .links a.on{color:var(--fg);background:var(--panel2)}
+button{font:inherit;font-size:14px;color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px 14px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+
+/* sections */
+main{padding:8px 0 96px}
+section{padding-top:28px}
+h2{font-size:30px;letter-spacing:-.015em;margin:12px 0 16px;font-weight:800}
+h3{font-size:18px;margin:26px 0 10px;color:var(--muted);font-weight:700}
+.lead{padding:28px 36px;font-size:18.5px;line-height:1.7}
+.lead p{margin:0;max-width:80ch}
+.note{padding:16px 22px;color:var(--muted)}
+.after{color:var(--muted);max-width:90ch}
+.more a{font-weight:600}
+
+/* tables */
+.tw{border:1px solid var(--line);border-radius:14px;overflow:auto;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th{text-align:left;color:var(--muted);font-weight:700;font-size:14.5px;padding:14px 18px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--panel)}
+table.sort th{cursor:pointer;user-select:none}
+table.sort th::after{content:" ↕";opacity:.45;font-size:12px}
+table.sort th[data-dir=asc]::after{content:" ↑";opacity:.9}
+table.sort th[data-dir=desc]::after{content:" ↓";opacity:.9}
+td{padding:14px 18px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:first-child td{border-top:0}
+td:first-child{font-weight:650}
+td.id{white-space:nowrap}
+tr.exception td,details.item.exception{background:var(--tint)}
+tr.hl td{background:var(--hl)}
+tr.dim td{opacity:.35}
+tr:target td{background:var(--hl)}
+ol.opts{margin:0;padding-left:0;list-style:none}
+ol.opts li{margin:0 0 6px}
+.filter{display:flex;align-items:center;gap:14px;margin:18px 0 12px}
+.filter input{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px;width:min(340px,100%)}
+.filter .n{color:var(--muted)}
+
+/* chips and badges */
+.chip{display:inline-block;font:600 13.5px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;padding:2px 7px;border-radius:6px;text-decoration:none;white-space:nowrap;cursor:help}
+.chip.ac{background:var(--bad-bg);color:var(--accent)}
+.chip.r{background:var(--ok-bg);color:var(--ok)}
+.chip.q{background:var(--warn-bg);color:var(--warn);cursor:pointer}
+.chip.n{background:var(--n-bg);color:var(--n)}
+.badge{display:inline-block;font-weight:700;font-size:14px;padding:3px 12px;border-radius:999px;margin:0 8px 4px 0;white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.badge.muted{background:var(--panel2);color:var(--muted)}
+
+/* lists */
+ul.items{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ul.items>li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 20px}
+.ifwrong{display:block;color:var(--muted);font-size:15px;margin-top:4px}
+.fold .body ul{padding-left:20px}
+.fold .body li{margin:6px 0}
+
+/* diagram */
+.flowcard{padding:24px 32px;margin-bottom:6px}
+.flowcard .hint{color:var(--muted);font-size:15px;margin:0 0 10px}
+.flowcard svg{display:block;margin:0 auto;width:100%;height:auto}
+.flow .node rect{fill:var(--panel2);stroke:var(--line);stroke-width:1.5}
+.flow .node{cursor:pointer}
+.flow .node:hover rect,.flow .node.on rect{stroke:var(--accent)}
+.flow .node.none rect{stroke-dasharray:5 4;fill:transparent}
+.flow .name{fill:var(--fg);font:700 16px -apple-system,Segoe UI,sans-serif}
+.flow .cnt{fill:var(--muted);font:14.5px -apple-system,Segoe UI,sans-serif}
+.flow .edge{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:6 5;fill:none}
+.flow .lbl{fill:var(--muted);font:13.5px -apple-system,Segoe UI,sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:6px;stroke-linejoin:round}
+.flow .head{fill:var(--muted)}
+
+/* appendix cards */
+details.fold{margin:0 0 14px}
+details.fold>summary{list-style:none;display:flex;align-items:center;gap:16px;padding:20px 28px;cursor:pointer;font-size:19px;font-weight:750}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary .count{margin-left:auto;color:var(--muted);font-weight:600;font-size:15.5px}
+details.fold>summary::after{content:"+";color:var(--accent);font-size:24px;font-weight:700;width:18px;text-align:center}
+details.fold[open]>summary::after{content:"−"}
+details.fold .body{padding:0 28px 24px}
+
+/* review mode: one-line item cards, viewer's note */
+.stack{display:grid;gap:10px}
+.stack>details.fold{margin:0}
+details.item>summary{font-size:16.5px;font-weight:600;padding:14px 22px;align-items:flex-start}
+details.item>summary .id{font:700 14px/1.9 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--warn);min-width:38px}
+details.fold>summary>span:not(.id):not(.right):not(.count){flex:1}
+details.item>summary .right{margin-left:auto;flex:none}
+details.item>summary .right .badge{margin:0}
+details.item .body{padding:0 22px 18px 76px}
+details.item .body p{margin:8px 0}
+details.item .body .tw{margin-top:10px}
+.vnote{border:1.5px dashed var(--n);background:var(--n-bg);padding:18px 24px;margin:28px 0 0}
+.vnote h3{margin:0 0 4px;color:var(--n)}
+.vnote .who{margin:0 0 8px;color:var(--muted);font-size:14.5px;font-style:italic}
+
+@media (max-width:860px){.top{grid-template-columns:1fr}.lead{padding:20px}td,th{padding:11px 12px}}
+@media print{.bar,.filter,button{display:none}details.fold>summary::after{content:""}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <div>
+    <h1>{{DOC_KIND}}: <span class="accent">{{FEATURE}}</span></h1>
+    <div class="pills">
+      <!--
+        One pill per status line; the script colours them. What goes in each pill:
+        Status: the text before the first " · ". Reader test: the text up to the first "." (without it).
+        Claims verified: the whole line (the colour depends on all three numbers).
+      -->
+      <span class="pill" data-pill="status">Status: {{e.g. approved v2 (name, date)}}</span>
+      <span class="pill" data-pill="reader">Reader test: {{e.g. not run yet}}</span>
+      <span class="pill" data-pill="claims">Claims verified: {{e.g. 10/10 confirmed · 0 corrected · 0 made assumed}}</span>
+    </div>
+    <!--
+      One .sub line per status line that has words left over after its pill, holding only those words,
+      word for word. Nothing appears twice. E.g. Status → "Approver: … · Builder: …";
+      Reader test → "Once the questions are answered …"; Claims verified → nothing left, so no line.
+    -->
+    <p class="sub">{{leftover words of a status line}}</p>
+  </div>
+  <aside class="card stats">
+    <h2>What's in this design</h2>
+    <!--
+      Each row counts what its data-of selector matches. Keep a row whenever the doc has that section,
+      even when it holds no rows (e.g. Spikes: "None needed" shows 0, which is true). Drop a row only
+      when the doc has no such section at all.
+    -->
+    <ul>
+      <li data-of="#business tbody tr">Business questions</li>
+      <li data-of="#technical tbody tr">Technical questions</li>
+      <li data-of="#major tbody tr">Major changes</li>
+      <li data-of="#changes tbody tr">Layer changes</li>
+      <li data-of="#risks tbody tr, #more-risks tbody tr">Risks</li>
+      <li data-of="#assumptions > li">Assumptions</li>
+      <li data-of="#spikes tbody tr">Spikes needed</li>
+      <li data-of="#evidence [data-v=confirmed]" class="good">Claims confirmed</li>
+    </ul>
+  </aside>
+</header>
+
+<nav class="bar"><div class="wrap"><div class="links"></div><div><button data-all="open">Expand all</button> <button data-all="close">Collapse all</button></div></div></nav>
+
+<main class="wrap">
+<!--
+  One <section id="…" data-nav="short label"> per ## heading of the markdown, in the markdown's order.
+  The nav is built from these. The blocks below show each tech-design section's component.
+-->
+
+<section id="in-short" data-nav="In short">
+  <h2>In short</h2>
+  <div class="card lead"><p>{{In short, as written}}</p></div>
+</section>
+
+<section id="decisions" data-nav="Decisions">
+  <h2>Decisions needed</h2>
+  <h3>Business questions</h3>
+  <div class="tw"><table id="business" class="sort ids">
+    <thead><tr><th>#</th><th>Question</th><th>Options</th><th>Recommended</th></tr></thead>
+    <tbody>
+      <!-- <tr><td class="id">Q1</td><td>question</td><td class="opts">A) … · B) …</td><td class="rec">A, because …</td></tr> -->
+    </tbody>
+  </table></div>
+  <h3>Technical questions</h3>
+  <div class="tw"><table id="technical" class="sort ids">
+    <thead><tr><th>#</th><th>Question</th><th>Options and trade-offs</th><th>Recommended</th></tr></thead>
+    <tbody>
+      <!-- <tr><td class="id">TQ1</td><td>…</td><td class="opts">A) … · B) …</td><td class="rec">A, because …</td></tr> -->
+    </tbody>
+  </table></div>
+</section>
+
+<section id="major-changes" data-nav="Major changes">
+  <h2>Major changes</h2>
+  <div class="tw"><table id="major" class="sort">
+    <thead><tr><th>Change</th><th>Why</th><th>Can it be undone?</th></tr></thead>
+    <tbody>
+      <!-- <tr><td>change</td><td>AC-1 · title, TQ1</td><td data-badge>Yes: the migration only adds …</td></tr> -->
+    </tbody>
+  </table></div>
+</section>
+
+<section id="what-changes" data-nav="What changes">
+  <h2>What changes</h2>
+  <!--
+    Diagram: only when the table names 3 or more of the layers in SKILL.md step 2's map. Otherwise
+    delete this card and the #flow script (an empty "row" also leaves the diagram out).
+    There is no default: build it from the table, with the fixed map in SKILL.md step 2
+    (steering/architecture.md's steps → the table's layer names, and the fixed edges and labels).
+    Layer names are exactly the table's Layer cells; leave out map entries the table doesn't have.
+    Shape: {"row":["A","B","C"],"below":["D"],"edges":[["A","B","label"],["B","C","label"],["C","D","label"]]}
+  -->
+  <div class="card flowcard">
+    <p class="hint">Layers touched, with the number of rows for each in the table below. Hover or tap a layer to highlight its rows; click to jump to them.</p>
+    <svg class="flow" id="flow-svg" role="img" aria-label="Layers touched and how they call each other"></svg>
+  </div>
+  <script type="application/json" id="flow">{"row":[],"below":[],"edges":[]}</script>
+  <div class="filter"><input type="search" placeholder="Filter rows" data-filter="changes"><span class="n"></span></div>
+  <div class="tw"><table id="changes" class="sort">
+    <thead><tr><th>Layer</th><th>What changes</th><th>Basis</th></tr></thead>
+    <tbody>
+      <!-- <tr><td>Database</td><td>…</td><td data-badge>decide: TQ1</td></tr> -->
+    </tbody>
+  </table></div>
+  <p class="after">{{the paragraph under the table, if any}}</p>
+</section>
+
+<section id="spikes-needed" data-nav="Spikes">
+  <h2>Spikes needed</h2>
+  <!-- Either the doc's table: -->
+  <div class="tw"><table id="spikes" class="sort ids">
+    <thead><tr><th>#</th><th>Question</th><th>Result</th></tr></thead>
+    <tbody><!-- <tr><td class="id">S1</td><td>…</td><td data-badge>pending</td></tr> --></tbody>
+  </table></div>
+  <!-- or, when the doc says none: <div class="card note">{{the doc's sentence}}</div> -->
+</section>
+
+<section id="top-risks" data-nav="Risks">
+  <h2>Risks</h2>
+  <div class="tw"><table id="risks" class="sort">
+    <thead><tr><th>Risk</th><th>What we do</th></tr></thead>
+    <tbody><!-- <tr><td>risk</td><td>…</td></tr> --></tbody>
+  </table></div>
+  <p class="more"><a href="#more-risks">{{e.g. +4 more risks in the appendix}}</a></p>
+  <p class="after">{{the paragraph under the table, if any}}</p>
+</section>
+
+<section id="assumptions-check" data-nav="Assumptions">
+  <h2>Assumptions: check these</h2>
+  <ul class="items" id="assumptions"><!-- <li>assumption. If wrong, …</li> --></ul>
+</section>
+
+<section id="not-doing" data-nav="Not doing">
+  <h2>Not doing</h2>
+  <ul class="items"><!-- <li>…</li> --></ul>
+</section>
+
+<section id="changed" data-nav="Changed since v1">
+  <h2>Changed since v{{n}}</h2>
+  <ul class="items"><!-- <li>…</li> --></ul>
+</section>
+
+<section id="appendix" data-nav="Appendix">
+  <h2>Appendix: builder view</h2>
+  <!-- One card per ### heading, closed. data-unit is "singular,plural"; data-empty is shown at 0. -->
+  <details class="card fold" id="tech-decisions"><summary><span>Technical decisions</span><span class="count" data-unit="decision,decisions"></span></summary><div class="body">
+    <div class="tw"><table class="sort"><thead><tr><th>Decision</th><th>Reason</th><th>Alternatives considered</th></tr></thead><tbody></tbody></table></div>
+  </div></details>
+  <details class="card fold" id="ac-met"><summary><span>How each AC is met</span><span class="count" data-unit="criterion,criteria"></span></summary><div class="body">
+    <ul></ul>
+  </div></details>
+  <details class="card fold" id="evidence-card"><summary><span>Evidence</span><span class="count" data-unit="claim,claims"></span></summary><div class="body">
+    <div class="tw"><table id="evidence" class="sort"><thead><tr><th>Claim</th><th>Where (path → name)</th><th>Verifier</th></tr></thead>
+    <tbody><!-- <tr><td>claim</td><td>path → name, as plain text unless the markdown uses backticks</td><td data-badge>confirmed</td></tr> --></tbody></table></div>
+  </div></details>
+  <details class="card fold" id="more-risks-card"><summary><span>More risks</span><span class="count" data-unit="risk,risks"></span></summary><div class="body">
+    <div class="tw"><table id="more-risks" class="sort"><thead><tr><th>Risk</th><th>What we do</th></tr></thead><tbody></tbody></table></div>
+  </div></details>
+  <details class="card fold" id="details"><summary><span>Details</span><span class="count" data-unit="note,notes"></span></summary><div class="body">
+    <ul></ul>
+  </div></details>
+  <details class="card fold" id="rejected"><summary><span>Rejected or corrected findings</span><span class="count" data-unit="finding,findings" data-empty="none yet"></span></summary><div class="body">
+    <ul></ul>
+  </div></details>
+</section>
+</main>
+
+<!--
+  Titles for hover, copied word for word, never paraphrased, with backticks and ** removed:
+  AC-n: the heading text after "AC-n · " in the acceptance criteria file.
+  Rn: the rule's bold lead in steering/coding-rules.md, after "Rn. ", without trailing punctuation.
+  Nn: the one-pager line's text after "Nn. ".
+-->
+<script type="application/json" id="ids">{"AC-1":"…","R1":"…","N1":"…"}</script>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function json(id){var e=document.getElementById(id);try{return e?JSON.parse(e.textContent):null}catch(x){console.warn("view-doc: bad JSON in #"+id);return null}}
+var IDS=json("ids")||{};
+
+/* pills: colour from their own words */
+$$(".pill").forEach(function(p){var t=p.textContent.toLowerCase(),k=p.dataset.pill,ok;
+  if(k==="reader")ok=!/not run|failed|pending/.test(t);
+  else if(k==="claims"){var m=t.match(/(\d+)\s*\/\s*(\d+)/);ok=m&&m[1]===m[2]&&/\b0 corrected/.test(t)&&/\b0 made assumed/.test(t);}
+  else ok=/approved|passed|done|merged/.test(t);
+  p.classList.add(ok?"ok":"warn");});
+
+/* badges: the first words of a data-badge cell */
+var BADGE=/^\s*(yes while empty|yes|partly|no|seen(?: \(spike S\d+\))?|assumed|decide: T?Q\d+|confirmed|corrected|not checked|pending|done)\b\s*[:,—–-]?\s*/i;
+function kind(v){v=v.toLowerCase();
+  if(/^(yes|seen|confirmed|done)/.test(v)&&v!=="yes while empty")return"ok";
+  if(/^no$/.test(v))return"bad";if(v==="not checked")return"muted";return"warn";}
+$$("[data-badge]").forEach(function(td){var w=document.createTreeWalker(td,NodeFilter.SHOW_TEXT),t;
+  while((t=w.nextNode())&&!t.nodeValue.trim());if(!t)return;var m=t.nodeValue.match(BADGE);if(!m)return;
+  var b=document.createElement("span");b.className="badge "+kind(m[1]);b.dataset.v=m[1].toLowerCase();b.textContent=m[1];
+  t.nodeValue=t.nodeValue.slice(m[0].length);t.parentNode.insertBefore(b,t);});
+
+/* options "A) … · B) …" as a list; recommended letter as a badge */
+$$("td.opts, div.opts").forEach(function(td){var parts=td.innerHTML.split(/\s+·\s+(?=[A-Z]\)\s)/);if(parts.length<2)return;
+  td.innerHTML="<ol class=\"opts\">"+parts.map(function(p){return"<li>"+p+"</li>"}).join("")+"</ol>";});
+$$(".rec").forEach(function(td){var t=td.firstChild;if(!t||t.nodeType!==3)return;var m=t.nodeValue.match(/^\s*([A-Z])(?=[,\s]|$)\s*,?\s*/);if(!m)return;
+  var b=document.createElement("span");b.className="badge ok";b.textContent=m[1];t.nodeValue=t.nodeValue.slice(m[0].length);td.insertBefore(b,t);});
+
+/* row ids from the first cell; rule exceptions tinted */
+$$("table.ids tbody tr").forEach(function(tr){var c=tr.cells[0];if(c)tr.id=c.textContent.trim().toLowerCase();});
+$$("tbody tr, details.item").forEach(function(tr){if(/\bexception to R\d+|\brecorded exception\b/i.test(tr.textContent))tr.classList.add("exception");});
+
+/* "If wrong, …" on its own line */
+$$("#assumptions > li").forEach(function(li){var h=li.innerHTML,i=h.indexOf("If wrong");if(i>0)li.innerHTML=h.slice(0,i)+"<span class=\"ifwrong\">"+h.slice(i)+"</span>";});
+
+/* chips for AC-n, Rn, Nn (from #ids) and Qn, TQn, Sn (rows on this page) */
+var RE=/\b(AC-\d+|TQ\d+|Q\d+|R\d+|N\d+|S\d+)\b/g;
+function rowTitle(id){var r=document.getElementById(id.toLowerCase());if(!r)return null;if(r.dataset.title)return r.dataset.title;return r.cells&&r.cells[1]?r.cells[1].textContent.trim():null;}
+var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentElement;
+  if(!p||p.closest("code,script,style,svg,.chip,.badge,.bar,.count,title,h1,.id"))return NodeFilter.FILTER_REJECT;
+  RE.lastIndex=0;return RE.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP;}});
+var nodes=[],nd;while((nd=walker.nextNode()))nodes.push(nd);
+nodes.forEach(function(t){var s=t.nodeValue,f=document.createDocumentFragment(),last=0,m,any=false;RE.lastIndex=0;
+  while((m=RE.exec(s))){var id=m[1],title=IDS[id],row=/^(T?Q|S)\d/.test(id)?rowTitle(id):null;if(!title&&!row)continue;any=true;
+    f.appendChild(document.createTextNode(s.slice(last,m.index)));
+    var c=document.createElement(row?"a":"span");c.textContent=id;c.title=id+" · "+(title||row);
+    c.className="chip "+(/^AC/.test(id)?"ac":/^R/.test(id)?"r":/^N/.test(id)?"n":"q");if(row)c.href="#"+id.toLowerCase();
+    f.appendChild(c);last=m.index+id.length;}
+  if(!any)return;f.appendChild(document.createTextNode(s.slice(last)));t.parentNode.replaceChild(f,t);});
+
+/* sortable tables */
+$$("table.sort").forEach(function(tb){$$("th",tb).forEach(function(th,i){th.addEventListener("click",function(){
+  var dir=th.dataset.dir==="asc"?"desc":"asc";$$("th",tb).forEach(function(h){delete h.dataset.dir});th.dataset.dir=dir;
+  var body=tb.tBodies[0],rows=Array.prototype.slice.call(body.rows);
+  rows.sort(function(a,b){var x=a.cells[i]?a.cells[i].textContent.trim():"",y=b.cells[i]?b.cells[i].textContent.trim():"";
+    return(dir==="asc"?1:-1)*x.localeCompare(y,undefined,{numeric:true,sensitivity:"base"});});
+  rows.forEach(function(r){body.appendChild(r)});});});});
+
+/* filter boxes */
+$$("[data-filter]").forEach(function(inp){var tb=document.getElementById(inp.dataset.filter);if(!tb)return;var out=inp.parentNode.querySelector(".n");
+  function run(){var q=inp.value.trim().toLowerCase(),rows=Array.prototype.slice.call(tb.tBodies[0].rows),n=0;
+    rows.forEach(function(r){var hit=!q||r.textContent.toLowerCase().indexOf(q)>=0;r.hidden=!hit;if(hit)n++;});
+    if(out)out.textContent=n+" of "+rows.length;}
+  inp.addEventListener("input",run);run();});
+
+/* "What changes" diagram, laid out from #flow so labels always fit */
+(function(){var spec=json("flow"),svg=document.getElementById("flow-svg"),tb=document.getElementById("changes");
+  if(!svg)return;if(!spec||!(spec.row||[]).length){var card=svg.closest(".flowcard");if(card)card.remove();return;}
+  var rows=tb?Array.prototype.slice.call(tb.tBodies[0].rows):[],count={};
+  rows.forEach(function(r){var l=r.cells[0].textContent.trim();r.dataset.layer=l;count[l]=(count[l]||0)+1;});
+  var NS="http://www.w3.org/2000/svg",W=200,H=68,PAD=14,pos={},edges=spec.edges||[];
+  function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+  function lw(s){return s?s.length*7.4+16:0;}
+  var x=PAD,row=spec.row||[];
+  row.forEach(function(name,i){if(i>0){var lab="";edges.forEach(function(e){if(e[0]===row[i-1]&&e[1]===name||e[1]===row[i-1]&&e[0]===name)lab=e[2]||""});x+=Math.max(70,lw(lab)+28);}
+    pos[name]={x:x,y:PAD+20};x+=W;});
+  var width=x+PAD,by=PAD+20+H+120;
+  (spec.below||[]).forEach(function(name,j,all){var src=edges.filter(function(e){return e[1]===name&&pos[e[0]]}).map(function(e){return pos[e[0]].x+W/2});
+    var cx=src.length?src.reduce(function(a,b){return a+b},0)/src.length:width/2;
+    if(all.length>1&&!src.length)cx=width*(j+1)/(all.length+1);
+    pos[name]={x:Math.max(PAD,Math.min(width-W-PAD,cx-W/2)),y:by};});
+  var height=(spec.below&&spec.below.length?by+H:PAD+20+H)+PAD;
+  svg.setAttribute("viewBox","0 0 "+width+" "+height);svg.style.maxWidth=width+"px";
+  var defs=el("defs",{}),mk=el("marker",{id:"ah",markerWidth:10,markerHeight:10,refX:9,refY:5,orient:"auto"},defs);el("path",{d:"M0,0 L10,5 L0,10 z","class":"head"},mk);
+  edges.forEach(function(e){var a=pos[e[0]],b=pos[e[1]];if(!a||!b)return;var x1,y1,x2,y2;
+    if(a.y===b.y){var right=b.x>a.x;x1=right?a.x+W:a.x;x2=right?b.x-4:b.x+W+4;y1=y2=a.y+H/2;}
+    else{var down=b.y>a.y;x1=a.x+W/2;y1=down?a.y+H:a.y;x2=b.x+W/2+(a.x+W/2-(b.x+W/2))*0.25;y2=down?b.y-4:b.y+H+4;}
+    el("line",{x1:x1,y1:y1,x2:x2,y2:y2,"class":"edge","marker-end":"url(#ah)"});
+    if(e[2]){var t=el("text",{x:(x1+x2)/2,y:a.y===b.y?y1-10:(y1+y2)/2,"text-anchor":a.y===b.y?"middle":"start","class":"lbl"});
+      if(a.y!==b.y)t.setAttribute("x",(x1+x2)/2+8);t.textContent=e[2];}});
+  Object.keys(pos).forEach(function(name){var p=pos[name],n=count[name]||0,g=el("g",{"class":"node"+(n?"":" none"),tabindex:0});
+    el("rect",{x:p.x,y:p.y,width:W,height:H,rx:12},g);
+    el("text",{x:p.x+18,y:p.y+28,"class":"name"},g).textContent=name;
+    el("text",{x:p.x+18,y:p.y+50,"class":"cnt"},g).textContent=n?n+(n===1?" change":" changes"):"no change";
+    function on(){g.classList.add("on");rows.forEach(function(r){r.classList.toggle("hl",r.dataset.layer===name);r.classList.toggle("dim",r.dataset.layer!==name)})}
+    function off(){g.classList.remove("on");rows.forEach(function(r){r.classList.remove("hl","dim")})}
+    g.addEventListener("mouseenter",on);g.addEventListener("mouseleave",off);g.addEventListener("focus",on);g.addEventListener("blur",off);
+    g.addEventListener("click",function(){var r=rows.filter(function(r){return r.dataset.layer===name})[0];if(r)r.scrollIntoView({block:"center"});});});
+})();
+
+/* stats card */
+(function(){var lis=$$(".stats li[data-of]"),max=1;
+  lis.forEach(function(li){li.n=$$(li.dataset.of).length;max=Math.max(max,li.n);});
+  lis.forEach(function(li){var label=li.textContent.trim();li.textContent="";
+    var a=document.createElement("span");a.textContent=label;var tr=document.createElement("span");tr.className="track";
+    var fl=document.createElement("span");fl.className="fill";fl.style.display="block";fl.style.width=(li.n/max*100)+"%";tr.appendChild(fl);
+    var num=document.createElement("span");num.className="num";num.textContent=li.n;li.appendChild(a);li.appendChild(tr);li.appendChild(num);});})();
+
+/* appendix card counts */
+$$("details.fold").forEach(function(d){var c=$(".count",d);if(!c)return;var body=$(".body",d),tb=$("table",body),n;
+  n=tb?tb.tBodies[0].rows.length:$$(":scope > ul > li, :scope > ol > li",body).length;
+  var u=(c.dataset.unit||"item,items").split(",");if(!n){c.textContent=c.dataset.empty||"none";return;}
+  var s=n+" "+(n===1?u[0]:u[1]),vs=$$("[data-v]",body).map(function(b){return b.dataset.v}).filter(function(v){return/^(confirmed|corrected|not checked)$/.test(v)});
+  if(vs.length){var tally={};vs.forEach(function(v){tally[v]=(tally[v]||0)+1});var keys=Object.keys(tally);
+    s+=" · "+(keys.length===1&&tally[keys[0]]===n?"all "+keys[0]:keys.map(function(k){return tally[k]+" "+k}).join(", "));}
+  c.textContent=s;});
+
+/* links into a closed card open it */
+$$("a[href^='#']").forEach(function(a){a.addEventListener("click",function(){var t=document.getElementById(a.getAttribute("href").slice(1));
+  var d=t&&(t.closest("details")||(t.tagName==="DETAILS"?t:null));if(!d&&t){var card=document.getElementById(t.id+"-card");if(card&&card.tagName==="DETAILS")d=card;}
+  if(d)d.open=true;});});
+
+/* nav from sections, with the current one marked */
+(function(){var box=$(".bar .links");if(!box)return;var secs=$$("main > section[id]");
+  secs.forEach(function(s){var a=document.createElement("a");a.href="#"+s.id;a.textContent=s.dataset.nav||$("h2",s).textContent;box.appendChild(a);});
+  if(!("IntersectionObserver" in window))return;var links=$$("a",box);
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle("on",l.getAttribute("href")==="#"+e.target.id)})}})},{rootMargin:"-30% 0px -65% 0px"});
+  secs.forEach(function(s){io.observe(s)});})();
+
+/* expand / collapse all; open everything for print */
+$$("[data-all]").forEach(function(b){b.addEventListener("click",function(){var o=b.dataset.all==="open";$$("details").forEach(function(d){d.open=o})})});
+window.addEventListener("beforeprint",function(){$$("details").forEach(function(d){d.open=true})});
+})();
+</script>
+</body>
+</html>
